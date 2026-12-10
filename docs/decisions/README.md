@@ -5,3 +5,4 @@
 | [0001](ADR-0001-workflow.md) | Solo workflow with protocols merged before runs | Accepted |
 | [0002](ADR-0002-no-simulated-interactions.md) | No quality claims from simulated interactions | Accepted |
 | [0003](ADR-0003-dataset-yambda.md) | Real listening data: Yambda-50M | Accepted |
+| [0004](ADR-0004-adopt-recent-item-knn.md) | Adopt item kNN on the last 30 days for new tracks | Accepted |

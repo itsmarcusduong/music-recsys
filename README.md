@@ -3,7 +3,7 @@
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
 **Status:** v0.3.0 (M3: baselines on real listening data). Next: M4, recency-aware models against 7-day popularity.
-Baselines on real data are measured (M3); no learned model beats recent popularity yet.
+Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
 
 ## Why a rebuild
 
@@ -14,6 +14,21 @@ while genre was also the most heavily weighted input feature. See
 [docs/legacy_audit.md](docs/legacy_audit.md).
 
 ## Results
+
+### M4: recent listening beats popularity
+Item kNN built from each user's and each track's last 30 days of listening, against the M3 choice
+([report](docs/reports/v0.4.0.md), [results file](results/m4_recency.json),
+[decision](docs/decisions/ADR-0004-adopt-recent-item-knn.md)):
+
+| Model (test day, new tracks) | NDCG@10 | Recall@100 |
+|---|---|---|
+| popularity, last 7 days (M3 choice) | 0.0122 [0.0101, 0.0143] | 0.0578 [0.0527, 0.0633] |
+| item kNN K = 50, last 30 days only | 0.0239 [0.0212, 0.0266] | 0.1019 [0.0953, 0.1083] |
+| Δ (kNN - popularity) | +0.0117 [+0.0087, +0.0148] | |
+
+The same models trained on all 300 days only tied with popularity (M3); restricting them to recent
+listening doubles NDCG@10 on the unseen test day. The next day's new tracks are mostly old tracks
+(median age 292 days), so what changes is the user's interest, not the catalogue.
 
 ### M3: baselines on real listening data (Yambda-50M)
 Next-day listening, global temporal split, one test day run once
