@@ -2,7 +2,7 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v0.3.0 (M3: baselines on real listening data). Next: M4, recency-aware models against 7-day popularity.
+**Status:** v0.4.0 (M4: recency-aware models). Next: M5, serving the selected model (FastAPI, Docker).
 Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
 
 ## Why a rebuild
