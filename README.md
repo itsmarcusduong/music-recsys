@@ -75,7 +75,7 @@ project's CSV files at a pinned commit, checking their SHA-256.
 | Path | Content |
 |---|---|
 | `src/music_recsys/` | library code |
-| `scripts/` | experiment scripts (`run_m2_legacy.py`, `probe_yambda.py`, `run_m3_baselines.py`, `check_m4_data.py`) and release helpers |
+| `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `check_m4_data.py`), report and release helpers |
 | `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |
 | `docs/` | audit, decisions (ADR), protocols, milestone reports |
