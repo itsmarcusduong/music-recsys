@@ -1,0 +1,10 @@
+.git
+.github
+data
+models
+results
+docs
+tests
+scripts
+**/__pycache__
+*.npz

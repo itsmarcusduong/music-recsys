@@ -1,0 +1,113 @@
+import importlib.util
+from pathlib import Path
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from music_recsys import api, models
+from music_recsys.artifact import build_artifact
+from music_recsys.serving import KnnArtifact
+from music_recsys.temporal import DAY, build_phase
+
+_spec = importlib.util.spec_from_file_location(
+    "run_m4_recency", Path(__file__).parents[1] / "scripts" / "run_m4_recency.py"
+)
+run4 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(run4)
+
+T = 200 * DAY
+BOUNDS = {"train_end": T - 2 * DAY, "start": T - DAY, "end": T}
+
+
+def _events():
+    rng = np.random.default_rng(0)
+    n = 40_000
+    uid = rng.integers(0, 300, n)
+    item = (uid % 10) * 300 + rng.integers(0, 400, n)
+    ts = rng.integers(T - 90 * DAY, T + 1, n)
+    # users 290-299 have no listens in the 30 days before the train end: empty profiles
+    old = (uid >= 290) & (ts <= BOUNDS["train_end"])
+    ts[old] = rng.integers(T - 90 * DAY, BOUNDS["train_end"] - 31 * DAY, int(old.sum()))
+    return uid, item, ts
+
+
+@pytest.fixture(scope="module")
+def setup():
+    uid, item, ts = _events()
+    phase = build_phase(uid, item, ts, BOUNDS, catalog_size=2500)
+    art = build_artifact(uid, item, ts, BOUNDS["train_end"], catalog_size=2500)
+    return uid, item, ts, phase, art
+
+
+def test_service_lists_equal_the_offline_model(setup):
+    """Same lists as the evaluated model, except the order of scores tied within float32 precision.
+
+    Offline scores are float32 sparse products, so exactly tied items can differ by about 1e-7 and
+    swap; the service sums in float64 and keeps the popularity tie-break.
+    """
+    uid, item, ts, phase, art = setup
+    score = run4.candidate("K50-30d", phase, uid, item, ts, BOUNDS["train_end"])
+    rows = np.arange(len(phase.users))
+    offline_scores = score(rows)
+    offline = phase.catalog[models.rank(offline_scores, phase.train, k=100)]
+    col = {int(i): c for c, i in enumerate(phase.catalog)}
+    empty = swaps = 0
+    for r, u in enumerate(phase.users.tolist()):
+        served, fallback = art.recommend_user(u, k=100)
+        got = [i for i, _ in served]
+        assert got[:10] == offline[r][:10].tolist(), f"top 10 of user {u}"
+        assert len(got) == len(offline[r])
+        for a, b in zip(got, offline[r].tolist(), strict=True):
+            if a != b:
+                swaps += 1
+                gap = abs(offline_scores[r][col[a]] - offline_scores[r][col[b]])
+                assert gap < 1e-5, f"user {u}: {a} vs {b} differ by {gap}"
+        empty += fallback
+    assert empty > 0  # the empty-profile path is exercised
+    assert swaps > 0  # float32 ties do occur, so the tolerance is needed and tested
+
+
+def test_save_load_round_trip(setup, tmp_path):
+    art = setup[4]
+    art.save(tmp_path / "a.npz")
+    back = KnnArtifact.load(tmp_path / "a.npz")
+    assert back.meta == art.meta
+    u = int(art.users[0])
+    assert back.recommend_user(u, 20) == art.recommend_user(u, 20)
+
+
+def test_unknown_user_gets_7_day_popularity_and_known_empty_user_whole_period(setup):
+    uid, item, ts, phase, art = setup
+    items, fb = art.recommend_user(10**9, k=5)
+    assert fb and [i for i, _ in items] == art.catalog[art.fallback[:5]].tolist()
+    user = 295
+    items, fb = art.recommend_user(user, k=5)
+    row = art.user_row(user)
+    seen = set(art.catalog[art.seen_cols[art.seen_ptr[row] : art.seen_ptr[row + 1]]].tolist())
+    expected = [i for i in art.catalog.tolist() if i not in seen][:5]
+    assert fb and [i for i, _ in items] == expected
+
+
+def test_session_recommendations_exclude_recent_and_ignore_unknown_items(setup):
+    art = setup[4]
+    recent = art.catalog[:3].tolist()
+    items, fb = art.recommend_items(recent + [10**9], k=10)
+    assert not fb and not set(recent) & {i for i, _ in items} and len(items) == 10
+    scores = [s for _, s in items]
+    assert scores == sorted(scores, reverse=True)
+    assert art.recommend_items([10**9], k=3)[1] is True
+
+
+def test_api(setup):
+    art = setup[4]
+    api.state["model"] = art
+    with TestClient(api.app) as client:
+        assert client.get("/health").json()["status"] == "ok"
+        u = int(art.users[0])
+        r = client.get(f"/users/{u}/recommendations", params={"k": 7}).json()
+        assert [x["item_id"] for x in r["items"]] == [i for i, _ in art.recommend_user(u, 7)[0]]
+        assert client.get(f"/users/{u}/recommendations", params={"k": 0}).status_code == 422
+        s = client.post("/recommendations", json={"recent_items": [int(art.catalog[0])], "k": 3})
+        assert s.status_code == 200 and len(s.json()["items"]) == 3
+    api.state.clear()

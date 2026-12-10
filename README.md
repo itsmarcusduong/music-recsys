@@ -76,21 +76,40 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 ## Quick start
 
 ```bash
-pip install -e ".[dev,legacy,yambda]"
+pip install -e ".[dev,legacy,yambda,serve]"
 ruff check . && ruff format --check . && pytest
 ```
 
-`.[legacy]` installs what the M2 reproduction needs; `.[yambda]` reads the M3 dataset and
+`.[serve]` is the HTTP service only (numpy, FastAPI); `.[legacy]` installs what the M2
+reproduction needs; `.[yambda]` reads the M3 dataset and
 runs its baselines (`scripts/run_m3_baselines.py`, also executed by `eval`). The M2 run itself
 (`python scripts/run_m2_legacy.py`) is executed by the `eval` workflow and downloads the old
 project's CSV files at a pinned commit, checking their SHA-256.
+
+## Service
+
+The adopted model is served by FastAPI ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
+The model file (`knn30d.npz`) is built by the `eval` workflow (job `m5-service`) and is not committed.
+
+```bash
+docker build -t music-recsys .
+docker run -p 8000:8000 -v "$PWD/models:/models" music-recsys
+curl "localhost:8000/users/42/recommendations?k=10"
+curl -X POST localhost:8000/recommendations -H "Content-Type: application/json" \
+     -d '{"recent_items": [1, 2, 3], "k": 10}'
+```
+
+`fallback: true` in a response means the list is popularity, not the kNN model: unknown users and
+sessions get 7-day popularity, known users without listens in the last 30 days get whole-period
+popularity without the tracks they already heard.
 
 ## Project layout
 
 | Path | Content |
 |---|---|
-| `src/music_recsys/` | library code |
+| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service |
 | `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `check_m4_data.py`), report and release helpers |
+| `Dockerfile` | service image (model mounted at `/models`) |
 | `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |
 | `docs/` | audit, decisions (ADR), protocols, milestone reports |
