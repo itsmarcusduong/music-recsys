@@ -9,9 +9,15 @@ request?
 
 ## What is served
 Item kNN (cosine, K = 50) built from the last 30 days of positive listens, 50,000-item catalog,
-tie-break by whole-period popularity, training positives excluded. Users unknown to the model, or
-without listens in the last 30 days, get the 7-day popularity list (M3 choice), flagged
-`fallback: true`.
+tie-break by whole-period popularity, training positives excluded. A known user without listens in
+the last 30 days has an empty profile, so, as in the M4 evaluation, the list follows whole-period
+popularity with seen tracks excluded (flagged `fallback: true`). Users unknown to the model and
+anonymous requests without any catalog track get the 7-day popularity list (M3 choice), also
+flagged.
+
+Amendment 1 (2026-12-11, before any measurement): the first version gave known users without recent
+listens the 7-day popularity list. That is not the model evaluated in M4 and would have failed the
+parity gate by construction; corrected here.
 
 ## Parity gate
 The serving code (numpy only, no scipy) is built on "train for test" of the M3 split and scored on the
