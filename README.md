@@ -28,7 +28,7 @@ users):
 | user's own most listened tracks | test, all items (exploratory) | 0.0897 [0.0838, 0.0959] | 0.1635 [0.1573, 0.1699] |
 
 On new tracks, 7-day popularity is the selected baseline: item kNN and ALS tie with it at the top 10
-but retrieve more relevant tracks within the top 100. Repeats dominate real listening: a user's own
+and, on validation, retrieve more relevant tracks within the top 100 (exploratory). Repeats dominate real listening: a user's own
 most listened tracks score 3.8 times higher than 7-day popularity when they count.
 
 ### M2: the earlier project's numbers do not measure recommendation quality
