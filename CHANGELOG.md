@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
 ### Added
 - M4 data check (#17): age of the validation window's new targets and share of repeat listens
   (`music_recsys.analysis`, `scripts/check_m4_data.py`).
