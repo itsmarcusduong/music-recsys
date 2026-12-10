@@ -14,6 +14,9 @@ versions follow SemVer.
 - `eval` workflow runs a job chosen by input or by the `results/<job>` branch name.
 - M3 code (#12): temporal split (`music_recsys.temporal`), popularity, item kNN and implicit ALS
   (`music_recsys.models`), NDCG@10 and recall@k with hand-computed tests, `scripts/run_m3_baselines.py`.
+- M3 results (`results/m3_baselines.json`, Actions run 48647944523) and report: 7-day popularity
+  selected (validation NDCG@10 0.0129; kNN and ALS tie); test NDCG@10 0.0122 vs 0.0052 for
+  whole-period popularity. `scripts/report_m3.py` generates the tables.
 
 ## [0.2.0] - 2026-12-11
 
