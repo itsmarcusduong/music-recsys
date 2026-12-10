@@ -10,4 +10,4 @@ Milestones follow technical results, not dates. Done criteria are fixed before t
 | M4 Better model | v0.4.0 | protocol merged before running; one change per variant; adopted only if the CI of the gain over the M3 choice excludes zero |
 | M5 Service | v1.0.0 | FastAPI endpoint, Docker image, measured latency, model card |
 
-The dataset for M3 is not chosen yet (see ADR-0002).
+Data for M3: Yambda-50M ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
