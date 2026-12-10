@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
 ### Added
 - M5 service (#24): numpy-only serving code (`music_recsys.serving`), FastAPI app
   (`music_recsys.api`), artifact builder, Dockerfile, CI job that builds the image and smoke-tests
