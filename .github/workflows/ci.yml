@@ -52,4 +52,5 @@ jobs:
           curl -sf "localhost:8000/users/1/recommendations?k=5" | grep -q '"items"'
           docker logs api
       - name: Image size
-        run: docker image inspect music-recsys --format '{{.Size}}' | awk '{printf "image size: %.0f MB\n", $1/1e6}'
+        run: |
+          docker image inspect music-recsys --format '{{.Size}}' | awk '{printf "image size %.0f MB\n", $1/1e6}'
