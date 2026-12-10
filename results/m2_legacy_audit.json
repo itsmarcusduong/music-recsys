@@ -1,0 +1,462 @@
+{
+  "experiment": "m2_legacy_audit",
+  "protocol": "docs/protocols/m2_legacy_audit.md",
+  "status": "OK",
+  "reproduction_gate": {
+    "published": {
+      "precision_at_10": 0.9966,
+      "recall_at_10": 0.0131,
+      "rmse": 0.9474,
+      "mae": 0.5132
+    },
+    "observed": {
+      "precision_at_10": 0.9966,
+      "recall_at_10": 0.013064756372001612,
+      "rmse": 0.9474398360616141,
+      "mae": 0.5131997804610318
+    },
+    "tolerance": 5e-05,
+    "passed": true
+  },
+  "data": {
+    "source_commit": "fb0a5f8dd8b75f97e5d65aea2431c4bf831f408d",
+    "sha256": {
+      "spotify_tracks_final.csv": "d9e91e68b1e9311ee31592487f8fac78459248470402958419ad1179cf91a8d3",
+      "spotify_features_normalized.csv": "70dbff1a97908d95a025ef2cb2ae2bb5bea0249535804ff8ebddf7990c6a3c38",
+      "user_interactions.csv": "5e1bb83b8b929eef43576ae3d6bbf70f38107e8142ea33832e472954b20f1c15"
+    }
+  },
+  "environment": {
+    "git_commit": "8cbdf15da34a2f3d208e94ceae10827fd8aaa354",
+    "run_id": "48643054607",
+    "runner": "Linux",
+    "versions": {
+      "python": "3.12.16",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0"
+    },
+    "started_utc": "2026-12-10T20:43:08+00:00",
+    "seconds": 79.6
+  },
+  "not_reproducible": {
+    "precision_at_10_before_index_fix": "about 4.2% in the course report; no code or output",
+    "rmse_0.9415": "CV and course report; notebook version 3 prints 0.9474"
+  },
+  "ranking": {
+    "n_queries": 1000,
+    "alpha": 0.85,
+    "variants": {
+      "V0": {
+        "label": "audio + genre x 5 (published)",
+        "fuzzy": {
+          "precision_at_10": {
+            "value": 0.9966,
+            "ci_low": 0.9940974999999999,
+            "ci_high": 0.9987
+          },
+          "recall_at_10": {
+            "value": 0.013064756372001612,
+            "ci_low": 0.012766725087497875,
+            "ci_high": 0.01337854820335456
+          }
+        },
+        "exact": {
+          "precision_at_10": {
+            "value": 0.9896999999999999,
+            "ci_low": 0.9843974999999999,
+            "ci_high": 0.9943
+          },
+          "recall_at_10": {
+            "value": 0.013031271468769213,
+            "ci_low": 0.0127338346380911,
+            "ci_high": 0.013348327465309201
+          }
+        }
+      },
+      "V1": {
+        "label": "audio + genre x 1",
+        "fuzzy": {
+          "precision_at_10": {
+            "value": 0.9964,
+            "ci_low": 0.9939000000000001,
+            "ci_high": 0.9985
+          },
+          "recall_at_10": {
+            "value": 0.013061890786077782,
+            "ci_low": 0.012766200312216166,
+            "ci_high": 0.01337521436512014
+          }
+        },
+        "exact": {
+          "precision_at_10": {
+            "value": 0.99,
+            "ci_low": 0.985,
+            "ci_high": 0.9945
+          },
+          "recall_at_10": {
+            "value": 0.013032694559301403,
+            "ci_low": 0.012737273959268684,
+            "ci_high": 0.013351260229378232
+          }
+        }
+      },
+      "V2": {
+        "label": "audio only (genre removed)",
+        "fuzzy": {
+          "precision_at_10": {
+            "value": 0.1531,
+            "ci_low": 0.1396975,
+            "ci_high": 0.16630499999999998
+          },
+          "recall_at_10": {
+            "value": 0.0018596479715929685,
+            "ci_low": 0.0016909513369652942,
+            "ci_high": 0.0020245801959060147
+          }
+        },
+        "exact": {
+          "precision_at_10": {
+            "value": 0.147,
+            "ci_low": 0.1340925,
+            "ci_high": 0.1602025
+          },
+          "recall_at_10": {
+            "value": 0.0017761912013404403,
+            "ci_low": 0.0016194612953264736,
+            "ci_high": 0.0019330608668830665
+          }
+        }
+      },
+      "V3": {
+        "label": "genre only",
+        "fuzzy": {
+          "precision_at_10": {
+            "value": 0.991,
+            "ci_low": 0.9855,
+            "ci_high": 0.9955
+          },
+          "recall_at_10": {
+            "value": 0.012960978717384008,
+            "ci_low": 0.012647519057158394,
+            "ci_high": 0.013276090157967265
+          }
+        },
+        "exact": {
+          "precision_at_10": {
+            "value": 0.9676,
+            "ci_low": 0.9576,
+            "ci_high": 0.9768
+          },
+          "recall_at_10": {
+            "value": 0.012650398149561195,
+            "ci_low": 0.01233551832729412,
+            "ci_high": 0.012984313353190247
+          }
+        }
+      },
+      "R": {
+        "label": "random tracks",
+        "fuzzy": {
+          "precision_at_10": {
+            "value": 0.0103,
+            "ci_low": 0.0083,
+            "ci_high": 0.0125
+          },
+          "recall_at_10": {
+            "value": 0.00011976454293196915,
+            "ci_low": 9.581464318664915e-05,
+            "ci_high": 0.0001461424507492391
+          }
+        },
+        "exact": {
+          "precision_at_10": {
+            "value": 0.008900000000000002,
+            "ci_low": 0.0071,
+            "ci_high": 0.0109
+          },
+          "recall_at_10": {
+            "value": 0.00010753221304495464,
+            "ci_low": 8.576021638833331e-05,
+            "ci_high": 0.00013122087896680416
+          }
+        }
+      }
+    },
+    "paired_precision_diff_vs_V0": {
+      "V1": {
+        "fuzzy": {
+          "value": -0.00019999999999999996,
+          "ci_low": -0.0005999999999999998,
+          "ci_high": 0.00019999999999999996
+        },
+        "exact": {
+          "value": 0.00030000000000000003,
+          "ci_low": -0.0003999999999999999,
+          "ci_high": 0.001
+        }
+      },
+      "V2": {
+        "fuzzy": {
+          "value": -0.8435,
+          "ci_low": -0.8572025000000001,
+          "ci_high": -0.8300975
+        },
+        "exact": {
+          "value": -0.8427,
+          "ci_low": -0.8563000000000001,
+          "ci_high": -0.8289000000000001
+        }
+      },
+      "V3": {
+        "fuzzy": {
+          "value": -0.0056,
+          "ci_low": -0.0109,
+          "ci_high": -0.0010000000000000002
+        },
+        "exact": {
+          "value": -0.022099999999999998,
+          "ci_low": -0.031105,
+          "ci_high": -0.0134
+        }
+      },
+      "R": {
+        "fuzzy": {
+          "value": -0.9863000000000001,
+          "ci_low": -0.9892000000000001,
+          "ci_high": -0.9830000000000001
+        },
+        "exact": {
+          "value": -0.9808000000000001,
+          "ci_low": -0.9858025,
+          "ci_high": -0.9753
+        }
+      }
+    }
+  },
+  "substring": {
+    "fuzzy_minus_exact_V0": {
+      "value": 0.006900000000000001,
+      "ci_low": 0.0032,
+      "ci_high": 0.011602499999999986
+    },
+    "n_genres": 113,
+    "substring_pairs": [
+      [
+        "alt-rock",
+        "rock"
+      ],
+      [
+        "black-metal",
+        "metal"
+      ],
+      [
+        "cantopop",
+        "pop"
+      ],
+      [
+        "chicago-house",
+        "house"
+      ],
+      [
+        "dance",
+        "dancehall"
+      ],
+      [
+        "dance",
+        "j-dance"
+      ],
+      [
+        "death-metal",
+        "metal"
+      ],
+      [
+        "deep-house",
+        "house"
+      ],
+      [
+        "detroit-techno",
+        "techno"
+      ],
+      [
+        "dub",
+        "dubstep"
+      ],
+      [
+        "electro",
+        "electronic"
+      ],
+      [
+        "hard-rock",
+        "rock"
+      ],
+      [
+        "heavy-metal",
+        "metal"
+      ],
+      [
+        "house",
+        "progressive-house"
+      ],
+      [
+        "indie",
+        "indie-pop"
+      ],
+      [
+        "indie-pop",
+        "pop"
+      ],
+      [
+        "j-pop",
+        "pop"
+      ],
+      [
+        "j-rock",
+        "rock"
+      ],
+      [
+        "k-pop",
+        "pop"
+      ],
+      [
+        "latin",
+        "latino"
+      ],
+      [
+        "mandopop",
+        "pop"
+      ],
+      [
+        "metal",
+        "metalcore"
+      ],
+      [
+        "minimal-techno",
+        "techno"
+      ],
+      [
+        "pop",
+        "pop-film"
+      ],
+      [
+        "pop",
+        "power-pop"
+      ],
+      [
+        "pop",
+        "synth-pop"
+      ],
+      [
+        "psych-rock",
+        "rock"
+      ],
+      [
+        "punk",
+        "punk-rock"
+      ],
+      [
+        "punk-rock",
+        "rock"
+      ],
+      [
+        "reggae",
+        "reggaeton"
+      ],
+      [
+        "rock",
+        "rock-n-roll"
+      ],
+      [
+        "rock",
+        "rockabilly"
+      ]
+    ]
+  },
+  "rmse": {
+    "n_test": 1822,
+    "n_train": 7288,
+    "share_test_ratings_in_fitted_matrix": 1.0,
+    "C0_published": {
+      "rmse": {
+        "value": 0.9474398360616141,
+        "ci_low": 0.8864459583546789,
+        "ci_high": 1.0078494698530567
+      },
+      "mae": 0.5131997804610318,
+      "n_prediction_is_truth": 19,
+      "rmse_without_truth_rows": 0.9524188101579515
+    },
+    "C1_leakage_free": {
+      "rmse": {
+        "value": 0.8979285462036738,
+        "ci_low": 0.8286120243370726,
+        "ci_high": 0.9615466389548732
+      },
+      "mae": 0.5484990438848999,
+      "coverage_by_neighbours": 0.0016465422612513825
+    },
+    "B1_global_mean": {
+      "rmse": {
+        "value": 0.8977218348223333,
+        "ci_low": 0.828491670851669,
+        "ci_high": 0.9616082273570327
+      },
+      "mae": 0.5484910611973911,
+      "value": 4.671514818880351
+    },
+    "B2_user_mean": {
+      "rmse": {
+        "value": 0.9186182952204495,
+        "ci_low": 0.849429538788116,
+        "ci_high": 0.9839629020115612
+      },
+      "mae": 0.5543777337398645
+    },
+    "paired_rmse_diff": {
+      "C0_minus_B1": {
+        "value": 0.04971800123928083,
+        "ci_low": 0.021060751817367055,
+        "ci_high": 0.07898247456681644
+      },
+      "C1_minus_B1": {
+        "value": 0.0002067113813405408,
+        "ci_low": -0.00014008154830087992,
+        "ci_high": 0.0008160838685270699
+      },
+      "C1_minus_B2": {
+        "value": -0.02068974901677567,
+        "ci_low": -0.02472212679548083,
+        "ci_high": -0.016437214194254063
+      }
+    }
+  },
+  "simulation": {
+    "n_users": 200,
+    "n_ratings": 9110,
+    "n_rated_tracks": 8461,
+    "rating_counts": {
+      "5": 7603,
+      "4": 907,
+      "2": 319,
+      "1": 281
+    },
+    "ratings_per_user": {
+      "min": 23,
+      "max": 77
+    },
+    "low_ratings_per_user": {
+      "min": 3,
+      "max": 3
+    },
+    "genres_rated_high_per_user": {
+      "min": 2,
+      "max": 4
+    },
+    "share_high_ratings_in_top3_genres": {
+      "min": 0.7592592592592593,
+      "mean": 0.9352775914284019
+    },
+    "has_timestamps": false
+  }
+}
