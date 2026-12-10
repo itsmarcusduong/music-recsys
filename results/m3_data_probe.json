@@ -1,0 +1,165 @@
+{
+  "experiment": "m3_data_probe",
+  "dataset": {
+    "repo_id": "yandex/yambda",
+    "revision": "4dcfdd370180347ac75f6ece07d76cac196e3da4",
+    "subset": "flat/50m"
+  },
+  "files_bytes": {
+    "flat/50m/dislikes.parquet": 990007,
+    "flat/50m/likes.parquet": 7180817,
+    "flat/50m/listens.parquet": 369110332,
+    "flat/50m/multi_event.parquet": 384465869,
+    "flat/50m/undislikes.parquet": 180725,
+    "flat/50m/unlikes.parquet": 2182377
+  },
+  "tables": {
+    "listens": {
+      "download_seconds": 1.5,
+      "load_seconds": 0.3,
+      "schema": {
+        "uid": "uint32",
+        "timestamp": "uint32",
+        "item_id": "uint32",
+        "is_organic": "uint8",
+        "played_ratio_pct": "uint16",
+        "track_length_seconds": "uint32"
+      },
+      "in_memory_mb": 842.0,
+      "peak_rss_mb_after_load": 1585.4,
+      "rows": 46467212,
+      "users": 9238,
+      "items": 877168,
+      "timestamp_min": 0,
+      "timestamp_max": 26000000,
+      "span_days": 300.93,
+      "share_timestamps_multiple_of_5": 1.0,
+      "events_per_day": {
+        "median": 150416.0,
+        "min": 94411,
+        "max": 237370
+      },
+      "last_days": [
+        {
+          "day": 298,
+          "events": 216282,
+          "users": 4778
+        },
+        {
+          "day": 299,
+          "events": 217034,
+          "users": 4846
+        },
+        {
+          "day": 300,
+          "events": 226450,
+          "users": 4768
+        }
+      ],
+      "played_ratio_pct_quantiles": {
+        "0.1": 1.0,
+        "0.25": 7.0,
+        "0.5": 100.0,
+        "0.75": 100.0,
+        "0.9": 100.0
+      },
+      "share_played_ratio_ge_50": 0.6335494800075373,
+      "share_organic": 0.5165719217240751
+    },
+    "likes": {
+      "download_seconds": 0.6,
+      "load_seconds": 0.0,
+      "schema": {
+        "uid": "uint32",
+        "timestamp": "uint32",
+        "item_id": "uint32",
+        "is_organic": "uint8"
+      },
+      "in_memory_mb": 10.9,
+      "peak_rss_mb_after_load": 2473.5,
+      "rows": 881456,
+      "users": 8283,
+      "items": 181304,
+      "timestamp_min": 80,
+      "timestamp_max": 25999970,
+      "span_days": 300.92,
+      "share_timestamps_multiple_of_5": 1.0,
+      "events_per_day": {
+        "median": 2663.0,
+        "min": 1749,
+        "max": 10620
+      },
+      "last_days": [
+        {
+          "day": 298,
+          "events": 4492,
+          "users": 1281
+        },
+        {
+          "day": 299,
+          "events": 4447,
+          "users": 1255
+        },
+        {
+          "day": 300,
+          "events": 4182,
+          "users": 1286
+        }
+      ],
+      "share_organic": 0.5697402933328493
+    },
+    "dislikes": {
+      "download_seconds": 0.6,
+      "load_seconds": 0.0,
+      "schema": {
+        "uid": "uint32",
+        "timestamp": "uint32",
+        "item_id": "uint32",
+        "is_organic": "uint8"
+      },
+      "in_memory_mb": 1.3,
+      "peak_rss_mb_after_load": 2473.5,
+      "rows": 107776,
+      "users": 5951,
+      "items": 53413,
+      "timestamp_min": 75,
+      "timestamp_max": 25999945,
+      "span_days": 300.92,
+      "share_timestamps_multiple_of_5": 1.0,
+      "events_per_day": {
+        "median": 337.0,
+        "min": 141,
+        "max": 1069
+      },
+      "last_days": [
+        {
+          "day": 298,
+          "events": 485,
+          "users": 187
+        },
+        {
+          "day": 299,
+          "events": 314,
+          "users": 155
+        },
+        {
+          "day": 300,
+          "events": 488,
+          "users": 169
+        }
+      ],
+      "share_organic": 0.5194848574821853
+    }
+  },
+  "environment": {
+    "git_commit": "e50684f07bdfb4192aab4ae6ad067c74aa18245b",
+    "run_id": "48646009936",
+    "python": "3.12.16",
+    "cpu_count": 4,
+    "total_memory_mb": 15701,
+    "disk_free_gb_after": 89.0,
+    "peak_rss_mb": 2473.5,
+    "started_utc": "2026-12-10T20:58:47+00:00",
+    "seconds": 6.2
+  }
+}

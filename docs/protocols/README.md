@@ -6,3 +6,4 @@ Merged into `main` before the run.
 | Protocol | Milestone | Issue |
 |---|---|---|
 | [m2_legacy_audit.md](m2_legacy_audit.md) | M2 | #2 |
+| [m3_baselines.md](m3_baselines.md) | M3 | #12 |
