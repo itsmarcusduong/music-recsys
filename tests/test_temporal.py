@@ -58,3 +58,23 @@ def test_build_phase_never_uses_window_events_for_training():
     assert other.catalog.tolist() == base.catalog.tolist()
     assert (other.full_train != base.full_train).nnz == 0
     assert other.pop_all.tolist() == base.pop_all.tolist()
+
+
+def test_weighted_train_matches_counts_and_hand_decay():
+    from music_recsys.temporal import weighted_train
+
+    u, i, t = _events()
+    bounds = {"train_end": 100, "start": 200, "end": 300}
+    p = build_phase(u, i, t, bounds, catalog_size=2)
+    plain = weighted_train(p, u, i, t, bounds["train_end"])
+    assert (plain != p.full_train).nnz == 0  # same as the phase's count matrix
+    # half-life of 1 day with ages in seconds: weights are 0.5 ** (age / 86400), close to 1
+    decayed = weighted_train(p, u, i, t, bounds["train_end"], half_life_days=1.0)
+    row = int(np.searchsorted(p.train_users, 1))
+    expected = 0.5 ** ((100 - 10) / DAY) + 0.5 ** ((100 - 20) / DAY)  # user 1, item 10
+    assert decayed[row, 0] == pytest.approx(expected, rel=1e-6)
+    # only the last 70 seconds before train_end (events at t > 30): user 1 keeps no item-10 event
+    recent = weighted_train(p, u, i, t, bounds["train_end"], since_days=70 / DAY)
+    assert (
+        recent[row, 0] == 0 and recent.sum() == 1
+    )  # only (2, 11, 40); item 13 is not in the catalog

@@ -40,6 +40,7 @@ class Phase:
     targets_all: list[set]  # per user: all window items
     full_train: sp.csr_matrix  # all train users x catalog (models are fitted on every user)
     eval_rows: np.ndarray  # row of each evaluated user in full_train
+    train_users: np.ndarray  # user id of each row of full_train
     stats: dict
 
 
@@ -127,5 +128,41 @@ def build_phase(
         targets_all=t_all,
         full_train=full,
         eval_rows=eval_rows,
+        train_users=train_users,
         stats=stats,
     )
+
+
+def weighted_train(
+    phase: Phase,
+    uid: np.ndarray,
+    item: np.ndarray,
+    ts: np.ndarray,
+    train_end: int,
+    since_days: float | None = None,
+    half_life_days: float | None = None,
+) -> sp.csr_matrix:
+    """Train users x catalog matrix (rows and columns as in ``phase.full_train``).
+
+    Each positive event in the training part adds a weight: 1, or ``0.5 ** (age / half_life)``
+    with age in days before ``train_end``. ``since_days`` keeps only events of the last days.
+    """
+    mask = ts <= train_end
+    if since_days is not None:
+        mask &= ts > train_end - since_days * DAY
+    u, i, t = uid[mask], item[mask], ts[mask]
+    col_of = np.full(int(max(item.max(), phase.catalog.max())) + 1, -1, dtype=np.int64)
+    col_of[phase.catalog] = np.arange(len(phase.catalog))
+    cols = col_of[i]
+    rows = np.searchsorted(phase.train_users, u)
+    keep = cols >= 0
+    if half_life_days is None:
+        w = np.ones(int(keep.sum()), dtype=np.float32)
+    else:
+        age = (train_end - t[keep]) / DAY
+        w = (0.5 ** (age / half_life_days)).astype(np.float32)
+    m = sp.coo_matrix(
+        (w, (rows[keep], cols[keep])), shape=(len(phase.train_users), len(phase.catalog))
+    ).tocsr()
+    m.sum_duplicates()
+    return m

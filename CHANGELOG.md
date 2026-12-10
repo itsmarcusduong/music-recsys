@@ -8,6 +8,8 @@ versions follow SemVer.
 ### Added
 - M4 data check (#17): age of the validation window's new targets and share of repeat listens
   (`music_recsys.analysis`, `scripts/check_m4_data.py`).
+- M4 code (#19): time-filtered and time-decayed training matrices (`weighted_train`),
+  `scripts/run_m4_recency.py` with a reproduction gate on the M3 validation numbers.
 
 ## [0.3.0] - 2026-12-11
 
