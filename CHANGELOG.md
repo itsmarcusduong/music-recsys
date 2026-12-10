@@ -12,6 +12,8 @@ versions follow SemVer.
 - Yambda timestamps are seconds (5-second resolution), not 5-second units; day counts were 5x too
   coarse in the first probe run (#9).
 - `eval` workflow runs a job chosen by input or by the `results/<job>` branch name.
+- M3 code (#12): temporal split (`music_recsys.temporal`), popularity, item kNN and implicit ALS
+  (`music_recsys.models`), NDCG@10 and recall@k with hand-computed tests, `scripts/run_m3_baselines.py`.
 
 ## [0.2.0] - 2026-12-11
 

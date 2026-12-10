@@ -56,3 +56,20 @@ def test_bootstrap_rejects_bad_input():
         metrics.mean_ci([])
     with pytest.raises(ValueError):
         metrics.paired_mean_diff([1, 2], [1])
+
+
+def test_recall_at_k_hand_values():
+    assert metrics.recall_at_k([1, 2, 3, 4], {2, 4, 9}, 2) == pytest.approx(1 / 3)
+    assert metrics.recall_at_k([1, 2, 3, 4], {2, 4, 9}, 4) == pytest.approx(2 / 3)
+    with pytest.raises(ValueError):
+        metrics.recall_at_k([1], set(), 1)
+
+
+def test_ndcg_at_k_hand_values():
+    # hit at rank 2 only: DCG = 1/log2(3); two targets -> IDCG = 1 + 1/log2(3)
+    expected = (1 / math.log2(3)) / (1 + 1 / math.log2(3))
+    assert metrics.ndcg_at_k([7, 5, 8], {5, 6}, 3) == pytest.approx(expected)
+    assert metrics.ndcg_at_k([5, 6, 8], {5, 6}, 3) == pytest.approx(1.0)
+    assert metrics.ndcg_at_k([1, 2], {9}, 2) == 0.0
+    # more targets than k: ideal DCG uses k positions
+    assert metrics.ndcg_at_k([1, 2], {1, 2, 3}, 2) == pytest.approx(1.0)

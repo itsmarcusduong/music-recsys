@@ -68,3 +68,19 @@ def paired_rmse_diff(
 ) -> dict[str, float]:
     """RMSE(a) - RMSE(b) on the same rows, with a paired bootstrap CI."""
     return bootstrap(lambda t, a, b: rmse(t, a) - rmse(t, b), y_true, pred_a, pred_b, **kw)
+
+
+def recall_at_k(ranked: Sequence, targets: set, k: int) -> float:
+    """Hits in the first k recommendations divided by the number of targets."""
+    if not targets:
+        raise ValueError("a user without targets is not evaluated")
+    return sum(1 for r in list(ranked)[:k] if r in targets) / len(targets)
+
+
+def ndcg_at_k(ranked: Sequence, targets: set, k: int) -> float:
+    """Binary-relevance NDCG@k; the ideal ranking puts min(|targets|, k) hits first."""
+    if not targets:
+        raise ValueError("a user without targets is not evaluated")
+    dcg = sum(1 / np.log2(i + 2) for i, r in enumerate(list(ranked)[:k]) if r in targets)
+    idcg = sum(1 / np.log2(i + 2) for i in range(min(len(targets), k)))
+    return float(dcg / idcg)
