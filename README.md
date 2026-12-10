@@ -2,7 +2,7 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v0.1.0 (scaffold). Next: M2, reproduce and audit the earlier course project.
+**Status:** v0.2.0 (M2: audit of the earlier project). Next: M3, real listening data and baselines.
 No recommendation quality is claimed yet: M2 is an audit.
 
 ## Why a rebuild
@@ -58,6 +58,7 @@ project's CSV files at a pinned commit, checking their SHA-256.
 |---|---|
 | `src/music_recsys/` | library code |
 | `scripts/` | experiment scripts (`run_m2_legacy.py`) and release helpers |
+| `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |
 | `docs/` | audit, decisions (ADR), protocols, milestone reports |
 

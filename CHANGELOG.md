@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 - Metrics with bootstrap CIs (`music_recsys.metrics`), tested against hand-computed values.
 - Faithful re-implementation of the earlier project's model and evaluation (`music_recsys.legacy`).
