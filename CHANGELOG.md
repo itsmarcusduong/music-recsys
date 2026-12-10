@@ -9,6 +9,9 @@ versions follow SemVer.
 - Metrics with bootstrap CIs (`music_recsys.metrics`), tested against hand-computed values.
 - Faithful re-implementation of the earlier project's model and evaluation (`music_recsys.legacy`).
 - `scripts/run_m2_legacy.py` and the `eval` workflow (M2 protocol, #2).
+- M2 results (`results/m2_legacy_audit.json`, Actions run 48643054607) and report: published
+  Precision@10 0.9966 drops to 0.1531 without genre as input; published RMSE 0.9474 is worse than
+  predicting the training mean (0.8977). `scripts/report_m2.py` generates the tables.
 
 ## [0.1.0] - 2026-12-11
 

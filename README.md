@@ -3,7 +3,7 @@
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
 **Status:** v0.1.0 (scaffold). Next: M2, reproduce and audit the earlier course project.
-No recommendation results of this repository are published yet.
+No recommendation quality is claimed yet: M2 is an audit.
 
 ## Why a rebuild
 
@@ -12,6 +12,25 @@ reported Precision@10 of about 99.6%. That figure does not measure recommendatio
 were simulated from favourite genres, and "relevant" was defined as "same genre as the query song",
 while genre was also the most heavily weighted input feature. See
 [docs/legacy_audit.md](docs/legacy_audit.md).
+
+## Results
+
+### M2: the earlier project's numbers do not measure recommendation quality
+The published values were reproduced exactly, then each audit finding was measured
+([report](docs/reports/v0.2.0.md), [results file](results/m2_legacy_audit.json); 95% bootstrap CIs):
+
+| Check | Result |
+|---|---|
+| Precision@10 as published (V0, substring genre rule) | 0.9966 [0.9941, 0.9987] |
+| Same, genre removed from the input features (V2) | 0.1531 [0.1397, 0.1663] |
+| Same, 10 random tracks (R) | 0.0103 [0.0083, 0.0125] |
+| RMSE as published (C0) | 0.9474 [0.8864, 1.0078] |
+| RMSE of predicting the training mean (B1) | 0.8977 [0.8285, 0.9616] |
+| ΔRMSE published - training mean | +0.0497 [+0.0211, +0.0790] |
+
+Precision@10 counts recommendations of the query song's genre while genre is an input feature; the
+rating model is worse than a constant even with its test ratings leaked into training. Both numbers
+are withdrawn. Real data starts in M3.
 
 ## Data
 
