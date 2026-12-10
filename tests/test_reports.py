@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parents[1]
 _spec = importlib.util.spec_from_file_location("report_m2", ROOT / "scripts" / "report_m2.py")
 report_m2 = importlib.util.module_from_spec(_spec)
@@ -99,3 +101,38 @@ def test_m4_results_passed_the_gate_and_came_from_actions():
     r = _m4()
     assert r["status"] == "OK" and r["reproduction_gate"]["passed"]
     assert r["test"]["reference_equals_m3_test"] and r["environment"]["run_id"] != "local"
+
+
+_spec5 = importlib.util.spec_from_file_location("report_m5", ROOT / "scripts" / "report_m5.py")
+report_m5 = importlib.util.module_from_spec(_spec5)
+_spec5.loader.exec_module(report_m5)
+
+
+def _m5():
+    return json.loads((ROOT / "results" / "m5_service.json").read_text(encoding="utf-8"))
+
+
+def test_m5_tables_in_report_model_card_and_readme():
+    r = _m5()
+    parity, service = report_m5.tables(r)
+    for name in ("docs/reports/v1.0.0.md", "docs/MODEL_CARD.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert parity in text and service in text, name
+    assert service in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_m5_parity_and_budget():
+    r = _m5()
+    assert r["status"] == "OK" and r["parity_gate"]["passed"] and r["latency"]["within_budget"]
+    m4 = _m4()["test"]["new"]["K50-30d"]
+    assert r["parity_gate"]["expected_m4_test_ndcg_at_10"] == m4["ndcg_at_10"]["value"]
+    assert r["parity_gate"]["details"]["recall_at_100"]["value"] == pytest.approx(
+        m4["recall_at_100"]["value"], abs=5e-5
+    )
+
+
+def test_model_card_numbers_come_from_results():
+    card = (ROOT / "docs" / "MODEL_CARD.md").read_text(encoding="utf-8")
+    m4 = _m4()["test"]
+    assert f"{m4['new']['K50-30d']['ndcg_at_10']['value']:.4f}" in card
+    assert f"{m4['delta_vs_reference']['ndcg_at_10']['value']:+.4f}" in card
