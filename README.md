@@ -2,7 +2,7 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v0.2.0 (M2: audit of the earlier project). Next: M3, real listening data and baselines.
+**Status:** v0.3.0 (M3: baselines on real listening data). Next: M4, recency-aware models against 7-day popularity.
 Baselines on real data are measured (M3); no learned model beats recent popularity yet.
 
 ## Why a rebuild
@@ -27,9 +27,10 @@ users):
 | ALS, 128 factors (not selected) | validation, new items | 0.0121 [0.0105, 0.0139] | 0.0747 [0.0691, 0.0804] |
 | user's own most listened tracks | test, all items (exploratory) | 0.0897 [0.0838, 0.0959] | 0.1635 [0.1573, 0.1699] |
 
-On new tracks, 7-day popularity is the selected baseline: item kNN and ALS tie with it at the top 10
-and, on validation, retrieve more relevant tracks within the top 100 (exploratory). Repeats dominate real listening: a user's own
-most listened tracks score 3.8 times higher than 7-day popularity when they count.
+On new tracks, 7-day popularity is the selected baseline: item kNN and ALS tie with it at the top
+10 and, on validation, retrieve more relevant tracks within the top 100 (exploratory). Repeats
+dominate real listening: a user's own most listened tracks score 3.8 times higher than 7-day
+popularity when they count.
 
 ### M2: the earlier project's numbers do not measure recommendation quality
 The published values were reproduced exactly, then each audit finding was measured
