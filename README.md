@@ -3,7 +3,7 @@
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
 **Status:** v0.2.0 (M2: audit of the earlier project). Next: M3, real listening data and baselines.
-No recommendation quality is claimed yet: M2 is an audit.
+Baselines on real data are measured (M3); no learned model beats recent popularity yet.
 
 ## Why a rebuild
 
@@ -14,6 +14,22 @@ while genre was also the most heavily weighted input feature. See
 [docs/legacy_audit.md](docs/legacy_audit.md).
 
 ## Results
+
+### M3: baselines on real listening data (Yambda-50M)
+Next-day listening, global temporal split, one test day run once
+([report](docs/reports/v0.3.0.md), [results file](results/m3_baselines.json); 95% bootstrap CIs over
+users):
+
+| Model | Split, task | NDCG@10 | Recall@100 |
+|---|---|---|---|
+| popularity, whole training part | test, new items | 0.0052 [0.0038, 0.0067] | 0.0205 [0.0174, 0.0236] |
+| popularity, last 7 days | test, new items | 0.0122 [0.0101, 0.0143] | 0.0578 [0.0527, 0.0633] |
+| ALS, 128 factors (not selected) | validation, new items | 0.0121 [0.0105, 0.0139] | 0.0747 [0.0691, 0.0804] |
+| user's own most listened tracks | test, all items (exploratory) | 0.0897 [0.0838, 0.0959] | 0.1635 [0.1573, 0.1699] |
+
+On new tracks, 7-day popularity is the selected baseline: item kNN and ALS tie with it at the top 10
+and, on validation, retrieve more relevant tracks within the top 100 (exploratory). Repeats dominate real listening: a user's own
+most listened tracks score 3.8 times higher than 7-day popularity when they count.
 
 ### M2: the earlier project's numbers do not measure recommendation quality
 The published values were reproduced exactly, then each audit finding was measured

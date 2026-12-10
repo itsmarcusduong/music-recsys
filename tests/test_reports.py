@@ -35,3 +35,35 @@ def test_m2_results_passed_the_gate_and_came_from_actions():
     r = _load()
     assert r["status"] == "OK" and r["reproduction_gate"]["passed"]
     assert r["environment"]["run_id"] != "local"
+
+
+_spec3 = importlib.util.spec_from_file_location("report_m3", ROOT / "scripts" / "report_m3.py")
+report_m3 = importlib.util.module_from_spec(_spec3)
+_spec3.loader.exec_module(report_m3)
+
+
+def _m3():
+    return json.loads((ROOT / "results" / "m3_baselines.json").read_text(encoding="utf-8"))
+
+
+def test_m3_report_and_readme_tables_match_results():
+    r = _m3()
+    report = (ROOT / "docs" / "reports" / "v0.3.0.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m3.tables(r):
+        assert table in report
+    for table in report_m3.readme_tables(r):
+        assert table in readme
+
+
+def test_m3_tables_change_when_results_change():
+    r = _m3()
+    report = (ROOT / "docs" / "reports" / "v0.3.0.md").read_text(encoding="utf-8")
+    r["test"]["new"]["P-7d"]["ndcg_at_10"]["value"] += 0.001
+    assert any(table not in report for table in report_m3.tables(r))
+
+
+def test_m3_results_passed_the_gate_and_came_from_actions():
+    r = _m3()
+    assert r["status"] == "OK" and r["reproduction_gate"]["passed"]
+    assert r["environment"]["run_id"] != "local"
