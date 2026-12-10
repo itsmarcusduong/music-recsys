@@ -13,7 +13,7 @@ on:
         description: Experiment to run
         required: true
         type: choice
-        options: [m2-legacy, m3-probe, m3-baselines]
+        options: [m2-legacy, m3-probe, m3-baselines, m4-data]
 
 permissions:
   contents: write
@@ -48,6 +48,9 @@ jobs:
             m3-baselines) echo 'extra=yambda' >> "$GITHUB_OUTPUT"
                        echo 'cmd=python scripts/run_m3_baselines.py' >> "$GITHUB_OUTPUT"
                        echo 'out=results/m3_baselines.json' >> "$GITHUB_OUTPUT" ;;
+            m4-data)  echo 'extra=yambda' >> "$GITHUB_OUTPUT"
+                       echo 'cmd=python scripts/check_m4_data.py' >> "$GITHUB_OUTPUT"
+                       echo 'out=results/m4_data_check.json' >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown job '$JOB'"; exit 1 ;;
           esac
       - name: Install
