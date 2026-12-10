@@ -1,6 +1,9 @@
 """Helpers for the Yambda dataset (https://huggingface.co/datasets/yandex/yambda).
 
-Timestamps are delta times in 5-second units from the first event of the dataset.
+Timestamps are seconds since the first event of the dataset, rounded to 5-second bins (every value
+is a multiple of 5). The dataset card calls them "binned into 5s units"; the M3 probe showed the
+maximum is 26,000,000, which is 300.9 days in seconds and matches the paper's 300 + 1 days, while
+5-second units would give 1,504 days.
 """
 
 from __future__ import annotations
@@ -10,13 +13,13 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 REPO_ID = "yandex/yambda"
-UNITS_PER_DAY = 86400 // 5  # 17,280 five-second units
+SECONDS_PER_DAY = 86400
 
 
 def day_index(timestamp: np.ndarray | pa.Array) -> np.ndarray:
-    """Day number (0-based) of each 5-second timestamp."""
+    """Day number (0-based) of each timestamp in seconds."""
     ts = np.asarray(timestamp, dtype=np.int64)
-    return ts // UNITS_PER_DAY
+    return ts // SECONDS_PER_DAY
 
 
 def summarise_events(table: pa.Table, last_days: int = 3) -> dict:
@@ -32,7 +35,8 @@ def summarise_events(table: pa.Table, last_days: int = 3) -> dict:
         "items": pc.count_distinct(table.column("item_id")).as_py(),
         "timestamp_min": t_min,
         "timestamp_max": t_max,
-        "span_days": round((t_max - t_min) / UNITS_PER_DAY, 2),
+        "span_days": round((t_max - t_min) / SECONDS_PER_DAY, 2),
+        "share_timestamps_multiple_of_5": float(np.mean(ts.to_numpy() % 5 == 0)),
         "events_per_day": {
             "median": float(np.median(per_day)),
             "min": int(per_day.min()),
