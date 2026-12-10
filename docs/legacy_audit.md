@@ -6,7 +6,8 @@ Sources, read on 2026-12-11:
   [Kaggle](https://www.kaggle.com/code/minhquangdng/music-recommendation-system)
 
 The notebook's saved output shows Precision@10 = 0.9966, Recall@10 = 0.0131, RMSE = 0.9474.
-This page records findings from reading the code. Measurements follow in M2.
+This page records findings from reading the code. They are measured in the
+[M2 report](reports/v0.2.0.md).
 
 ## Precision@10
 1. **Circular relevance.** A recommendation counts as a hit when its genre matches the query song's
