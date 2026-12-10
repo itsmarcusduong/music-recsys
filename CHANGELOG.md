@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 ### Added
 - Project scaffold: package, CI (Python 3.10 and 3.12), release workflow, issue and PR templates.
 - Written audit (code reading) of the earlier course project's evaluation.

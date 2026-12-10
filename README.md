@@ -2,7 +2,7 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** unreleased; M1 (scaffold) in progress. Next: M2, reproduce and audit the earlier course project.
+**Status:** v0.1.0 (scaffold). Next: M2, reproduce and audit the earlier course project.
 No recommendation results of this repository are published yet.
 
 ## Why a rebuild
