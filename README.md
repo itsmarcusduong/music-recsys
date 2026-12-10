@@ -15,6 +15,20 @@ while genre was also the most heavily weighted input feature. See
 
 ## Results
 
+### M5: the service is the evaluated model
+The serving code reproduces the M4 test NDCG@10 exactly and answers in a few milliseconds
+([report](docs/reports/v1.0.0.md), [model card](docs/MODEL_CARD.md),
+[results file](results/m5_service.json)):
+
+| Measure | Value |
+|---|---|
+| Model file | 26.3 MiB, 9,209 users, 50,000 tracks |
+| Build time / load time | 234 s / 0.18 s |
+| Known user, k = 10 (n = 1000) | p50 2.6 ms, p95 4.4 ms, p99 5.5 ms |
+| Session with 20 tracks (n = 200) | p50 2.2 ms, p95 2.4 ms, p99 2.5 ms |
+| Known users answered by a fallback | 4.8% |
+| Budget p95 <= 100 ms | met |
+
 ### M4: recent listening beats popularity
 Item kNN built from each user's and each track's last 30 days of listening, against the M3 choice
 ([report](docs/reports/v0.4.0.md), [results file](results/m4_recency.json),

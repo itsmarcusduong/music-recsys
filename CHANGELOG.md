@@ -9,6 +9,8 @@ versions follow SemVer.
 - M5 service (#24): numpy-only serving code (`music_recsys.serving`), FastAPI app
   (`music_recsys.api`), artifact builder, Dockerfile, CI job that builds the image and smoke-tests
   it, `scripts/run_m5_service.py` (parity gate, production artifact, latency).
+- M5 results (`results/m5_service.json`, Actions run 48657814410): parity gate passed exactly;
+  p95 latency 4.4 ms (known user) and 2.4 ms (session); model card `docs/MODEL_CARD.md`.
 
 ### Fixed
 - `build_phase` failed on an empty window (no evaluated users); found by the serving tests.
