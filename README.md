@@ -25,16 +25,20 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,legacy]"
 ruff check . && ruff format --check . && pytest
 ```
+
+`.[legacy]` installs what the M2 reproduction needs. The M2 run itself
+(`python scripts/run_m2_legacy.py`) is executed by the `eval` workflow and downloads the old
+project's CSV files at a pinned commit, checking their SHA-256.
 
 ## Project layout
 
 | Path | Content |
 |---|---|
 | `src/music_recsys/` | library code |
-| `scripts/` | release helpers (experiment scripts from M2) |
+| `scripts/` | experiment scripts (`run_m2_legacy.py`) and release helpers |
 | `tests/` | unit tests, including README checks |
 | `docs/` | audit, decisions (ADR), protocols, milestone reports |
 

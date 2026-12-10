@@ -27,7 +27,8 @@ def test_status_names_the_latest_release():
 
 
 def test_every_extra_is_documented():
-    missing = {e for e in extras() if f".[{e}]" not in README}
+    documented = {e.strip() for g in re.findall(r"\.\[([\w,-]+)\]", README) for e in g.split(",")}
+    missing = extras() - documented
     assert not missing, f"README does not mention extras: {sorted(missing)}"
 
 

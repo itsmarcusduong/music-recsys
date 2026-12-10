@@ -1,0 +1,49 @@
+name: eval
+
+# Runs an experiment on real data and commits its results file back to the branch.
+# Triggered by pushing a `results/**` branch (or manually). Results are only produced here,
+# never typed in by hand.
+on:
+  push:
+    branches: ["results/**"]
+    paths: ["src/**", "scripts/**", "pyproject.toml", ".github/workflows/eval.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  m2-legacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: pip install -e ".[legacy]"
+      - name: Run M2 reproduction and audit
+        run: python scripts/run_m2_legacy.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/m2_legacy_audit.json
+          if git diff --cached --quiet; then
+            echo "No change in results."
+          else
+            git commit -m "results(m2): legacy reproduction and audit from run ${{ github.run_id }}"
+            git push
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m2-legacy-results
+          path: results/

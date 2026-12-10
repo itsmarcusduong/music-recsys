@@ -5,6 +5,11 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- Metrics with bootstrap CIs (`music_recsys.metrics`), tested against hand-computed values.
+- Faithful re-implementation of the earlier project's model and evaluation (`music_recsys.legacy`).
+- `scripts/run_m2_legacy.py` and the `eval` workflow (M2 protocol, #2).
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
