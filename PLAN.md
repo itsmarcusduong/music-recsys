@@ -6,7 +6,7 @@ Milestones follow technical results, not dates. Done criteria are fixed before t
 |---|---|---|
 | M1 Scaffold (done) | v0.1.0 | CI green on `main`; audit and plan merged; release workflow created the tag |
 | M2 Reproduce and audit (done) | v0.2.0 | a script reproduces the published Precision@10 and RMSE; genre-only, audio-only and constant-rating baselines saved to `results/`; report written |
-| M3 Real data and baselines | v0.3.0 | data decision (ADR) with license checked at the source; time-based split with leakage checks; popularity, item-kNN and ALS; recall@k and NDCG@k with per-user bootstrap CIs; test run once |
+| M3 Real data and baselines (done) | v0.3.0 | data decision (ADR) with license checked at the source; time-based split with leakage checks; popularity, item-kNN and ALS; recall@k and NDCG@k with per-user bootstrap CIs; test run once |
 | M4 Better model | v0.4.0 | protocol merged before running; one change per variant; adopted only if the CI of the gain over the M3 choice excludes zero |
 | M5 Service | v1.0.0 | FastAPI endpoint, Docker image, measured latency, model card |
 

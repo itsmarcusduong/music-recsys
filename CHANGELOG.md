@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 - `scripts/probe_yambda.py`: measures whether Yambda-50M fits the Actions runner (#9).
 
