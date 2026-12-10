@@ -1,13 +1,19 @@
 name: eval
 
 # Runs an experiment on real data and commits its results file back to the branch.
-# Triggered by pushing a `results/**` branch (or manually). Results are only produced here,
-# never typed in by hand.
+# The job comes from the manual input, or from the branch name `results/<job>` on push.
+# Results are only produced here, never typed in by hand.
 on:
   push:
     branches: ["results/**"]
     paths: ["src/**", "scripts/**", "pyproject.toml", ".github/workflows/eval.yml"]
   workflow_dispatch:
+    inputs:
+      job:
+        description: Experiment to run
+        required: true
+        type: choice
+        options: [m2-legacy, m3-probe]
 
 permissions:
   contents: write
@@ -17,9 +23,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  m2-legacy:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    env:
+      JOB: ${{ inputs.job || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,23 +35,35 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
+      - name: Select job
+        id: job
+        run: |
+          case "${JOB#results/}" in
+            m2-legacy) echo 'extra=legacy' >> "$GITHUB_OUTPUT"
+                       echo 'cmd=python scripts/run_m2_legacy.py' >> "$GITHUB_OUTPUT"
+                       echo 'out=results/m2_legacy_audit.json' >> "$GITHUB_OUTPUT" ;;
+            m3-probe)  echo 'extra=yambda' >> "$GITHUB_OUTPUT"
+                       echo 'cmd=python scripts/probe_yambda.py' >> "$GITHUB_OUTPUT"
+                       echo 'out=results/m3_data_probe.json' >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::unknown job '$JOB'"; exit 1 ;;
+          esac
       - name: Install
-        run: pip install -e ".[legacy]"
-      - name: Run M2 reproduction and audit
-        run: python scripts/run_m2_legacy.py
+        run: pip install -e ".[${{ steps.job.outputs.extra }}]"
+      - name: Run
+        run: ${{ steps.job.outputs.cmd }}
       - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/m2_legacy_audit.json
+          git add "${{ steps.job.outputs.out }}"
           if git diff --cached --quiet; then
             echo "No change in results."
           else
-            git commit -m "results(m2): legacy reproduction and audit from run ${{ github.run_id }}"
+            git commit -m "results: ${JOB#results/} from run ${{ github.run_id }}"
             git push
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: m2-legacy-results
+          name: results-${{ github.run_id }}
           path: results/

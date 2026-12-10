@@ -44,11 +44,11 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 ## Quick start
 
 ```bash
-pip install -e ".[dev,legacy]"
+pip install -e ".[dev,legacy,yambda]"
 ruff check . && ruff format --check . && pytest
 ```
 
-`.[legacy]` installs what the M2 reproduction needs. The M2 run itself
+`.[legacy]` installs what the M2 reproduction needs; `.[yambda]` reads the M3 dataset. The M2 run itself
 (`python scripts/run_m2_legacy.py`) is executed by the `eval` workflow and downloads the old
 project's CSV files at a pinned commit, checking their SHA-256.
 
@@ -57,7 +57,7 @@ project's CSV files at a pinned commit, checking their SHA-256.
 | Path | Content |
 |---|---|
 | `src/music_recsys/` | library code |
-| `scripts/` | experiment scripts (`run_m2_legacy.py`) and release helpers |
+| `scripts/` | experiment scripts (`run_m2_legacy.py`, `probe_yambda.py`) and release helpers |
 | `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |
 | `docs/` | audit, decisions (ADR), protocols, milestone reports |

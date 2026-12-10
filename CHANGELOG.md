@@ -5,6 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- `scripts/probe_yambda.py`: measures whether Yambda-50M fits the Actions runner (#9).
+- `eval` workflow runs a job chosen by input or by the `results/<job>` branch name.
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
