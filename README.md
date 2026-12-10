@@ -2,8 +2,13 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v0.4.0 (M4: recency-aware models). Next: M5, serving the selected model (FastAPI, Docker).
+**Status:** v1.0.0 (M5: service, Docker image, [model card](docs/MODEL_CARD.md)). All planned milestones are done.
 Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
+
+In short: an audit showed that the earlier project's 99.6% measured nothing (M2); on 46 million real
+listening events, recent-listening item kNN doubles NDCG@10 over popularity on a held-out day (M3,
+M4); a FastAPI service returns that exact model in a few milliseconds (M5). Every number below is
+copied by script from a results file written by GitHub Actions, with its 95% confidence interval.
 
 ## Why a rebuild
 
@@ -94,16 +99,16 @@ pip install -e ".[dev,legacy,yambda,serve]"
 ruff check . && ruff format --check . && pytest
 ```
 
-`.[serve]` is the HTTP service only (numpy, FastAPI); `.[legacy]` installs what the M2
-reproduction needs; `.[yambda]` reads the M3 dataset and
-runs its baselines (`scripts/run_m3_baselines.py`, also executed by `eval`). The M2 run itself
-(`python scripts/run_m2_legacy.py`) is executed by the `eval` workflow and downloads the old
-project's CSV files at a pinned commit, checking their SHA-256.
+Extras: `.[serve]` is the HTTP service only (numpy, FastAPI); `.[yambda]` reads Yambda and runs
+the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2). Experiments are run by the
+`eval` workflow (Actions > eval > Run workflow, choose a job), which downloads the data at a pinned
+revision and commits the results file; nothing is computed by hand.
 
 ## Service
 
 The adopted model is served by FastAPI ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
-The model file (`knn30d.npz`) is built by the `eval` workflow (job `m5-service`) and is not committed.
+The model file (`knn30d.npz`) is built by the `eval` workflow (job `m5-service`), attached to that
+run as an artifact, and never committed. Put it in `models/` before starting the container.
 
 ```bash
 docker build -t music-recsys .
