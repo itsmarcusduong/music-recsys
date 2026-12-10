@@ -13,6 +13,11 @@ were simulated from favourite genres, and "relevant" was defined as "same genre 
 while genre was also the most heavily weighted input feature. See
 [docs/legacy_audit.md](docs/legacy_audit.md).
 
+## Data
+
+From M3: [Yambda-50M](https://huggingface.co/datasets/yandex/yambda), real timestamped listening
+events from 10,000 anonymised users ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
+
 ## Plan
 
 Milestones and their done criteria are in [PLAN.md](PLAN.md).
