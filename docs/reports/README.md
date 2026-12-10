@@ -1,0 +1,8 @@
+# Milestone reports
+
+| Milestone | Release | Report |
+|---|---|---|
+| M1 Scaffold | v0.1.0 | [v0.1.0.md](v0.1.0.md) |
+
+Release: move CHANGELOG entries under the new version, add the report, update the README status,
+open a PR titled `chore(release): vX.Y.Z`.
