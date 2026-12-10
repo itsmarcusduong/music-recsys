@@ -78,3 +78,10 @@ def test_weighted_train_matches_counts_and_hand_decay():
     assert (
         recent[row, 0] == 0 and recent.sum() == 1
     )  # only (2, 11, 40); item 13 is not in the catalog
+
+
+def test_build_phase_with_an_empty_window():
+    u, i, t = _events()
+    p = build_phase(u, i, t, {"train_end": 100, "start": 100, "end": 100}, catalog_size=2)
+    assert p.users.size == 0 and p.targets_new == [] and p.stats["targets_new"] == 0
+    assert p.full_train.shape == (3, 2)

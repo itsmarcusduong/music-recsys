@@ -5,6 +5,14 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- M5 service (#24): numpy-only serving code (`music_recsys.serving`), FastAPI app
+  (`music_recsys.api`), artifact builder, Dockerfile, CI job that builds the image and smoke-tests
+  it, `scripts/run_m5_service.py` (parity gate, production artifact, latency).
+
+### Fixed
+- `build_phase` failed on an empty window (no evaluated users); found by the serving tests.
+
 ## [0.4.0] - 2026-12-11
 
 ### Added

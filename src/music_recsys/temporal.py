@@ -98,7 +98,7 @@ def build_phase(
     sel = np.isin(wu, eval_users)
     su, si, sn = wu[sel], wi[sel], is_new[sel]
     starts = np.searchsorted(su, eval_users)  # keys are sorted by user, then item
-    ends = np.append(starts[1:], len(su))
+    ends = np.append(starts[1:], len(su)) if len(starts) else starts
     t_all = [set(si[s:e].tolist()) for s, e in zip(starts, ends, strict=True)]
     t_new = [set(si[s:e][sn[s:e]].tolist()) for s, e in zip(starts, ends, strict=True)]
     eval_rows = np.searchsorted(train_users, eval_users)

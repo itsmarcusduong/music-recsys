@@ -13,6 +13,8 @@ authors = [{ name = "Duong Minh Quang" }]
 dependencies = []
 
 [project.optional-dependencies]
+# M5: the HTTP service; numpy only besides the web stack.
+serve = ["numpy>=1.24", "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
 # M3: Yambda files (https://huggingface.co/datasets/yandex/yambda).
 yambda = [
     "numpy>=1.24",

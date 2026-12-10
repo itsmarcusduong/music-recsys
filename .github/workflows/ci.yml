@@ -20,10 +20,36 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: pip install -e ".[dev,legacy,yambda]"
+        run: pip install -e ".[dev,legacy,yambda,serve]"
       - name: Lint
         run: ruff check .
       - name: Format check
         run: ruff format --check .
       - name: Test
         run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Demo artifact (synthetic data)
+        run: |
+          pip install -e ".[yambda]"
+          mkdir -p models
+          python scripts/make_demo_artifact.py models/knn30d.npz
+      - name: Build image
+        run: docker build -t music-recsys .
+      - name: Smoke test
+        run: |
+          docker run -d --name api -p 8000:8000 -v "$PWD/models:/models" music-recsys
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/health | grep -q '"status":"ok"'
+          curl -sf "localhost:8000/users/1/recommendations?k=5" | grep -q '"items"'
+          docker logs api
+      - name: Image size
+        run: docker image inspect music-recsys --format '{{.Size}}' | awk '{printf "image size: %.0f MB\n", $1/1e6}'

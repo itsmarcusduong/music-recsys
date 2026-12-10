@@ -1,0 +1,94 @@
+"""The served model: item kNN on recent listening (ADR-0004), using numpy only.
+
+An artifact holds the catalog (most popular first), the top-K neighbours of every catalog item, each
+known user's recent profile and seen tracks, and the 7-day popularity list used as fallback.
+Rankings follow the offline evaluation exactly: scores are summed neighbour similarities, seen
+tracks are excluded, and ties keep catalog order (whole-period popularity).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+
+
+@dataclass
+class KnnArtifact:
+    catalog: np.ndarray  # item ids, most popular first
+    neigh_idx: np.ndarray  # (n_items, K) catalog positions of neighbours
+    neigh_sim: np.ndarray  # (n_items, K) cosine similarities, >= 0
+    fallback: np.ndarray  # catalog positions of the fallback list (7-day popularity order)
+    users: np.ndarray  # sorted user ids
+    profile_ptr: np.ndarray  # CSR pointers into profile_cols, one row per user
+    profile_cols: np.ndarray  # catalog positions listened to in the recent window
+    seen_ptr: np.ndarray
+    seen_cols: np.ndarray  # catalog positions ever listened to positively (excluded)
+    meta: dict
+
+    def save(self, path: str | Path) -> None:
+        arrays = {k: v for k, v in self.__dict__.items() if k != "meta"}
+        np.savez_compressed(path, meta=np.array(json.dumps(self.meta)), **arrays)
+
+    @classmethod
+    def load(cls, path: str | Path) -> KnnArtifact:
+        with np.load(path, allow_pickle=False) as z:
+            fields = {k: z[k] for k in z.files if k != "meta"}
+            meta = json.loads(str(z["meta"]))
+        return cls(meta=meta, **fields)
+
+    def _position(self) -> dict[int, int]:
+        if not hasattr(self, "_pos"):
+            self._pos = {int(i): p for p, i in enumerate(self.catalog)}
+        return self._pos
+
+    def user_row(self, user_id: int) -> int | None:
+        r = int(np.searchsorted(self.users, user_id))
+        return r if r < len(self.users) and self.users[r] == user_id else None
+
+    def scores(self, profile: np.ndarray) -> np.ndarray:
+        """Sum of similarities from the profile's items to their neighbours."""
+        s = np.zeros(len(self.catalog), dtype=np.float64)
+        if len(profile):
+            np.add.at(s, self.neigh_idx[profile].ravel(), self.neigh_sim[profile].ravel())
+        return s
+
+    def _rank(self, s: np.ndarray, exclude: np.ndarray, k: int) -> np.ndarray:
+        s = s.copy()
+        s[exclude] = -np.inf
+        order = np.argsort(-s, kind="stable")[:k]
+        return order[np.isfinite(s[order])]
+
+    def recommend_user(self, user_id: int, k: int = 10) -> tuple[list[tuple[int, float]], bool]:
+        """Top-k (item id, score) and whether a fallback was used.
+
+        Unknown user: 7-day popularity. Known user without recent listens: whole-period popularity
+        without their seen tracks, which is what the evaluated model does with an empty profile.
+        """
+        row = self.user_row(user_id)
+        if row is None:
+            return self._fallback(np.empty(0, dtype=np.int64), k), True
+        profile = self.profile_cols[self.profile_ptr[row] : self.profile_ptr[row + 1]]
+        seen = self.seen_cols[self.seen_ptr[row] : self.seen_ptr[row + 1]]
+        s = self.scores(profile)  # all zero for an empty profile: catalog (popularity) order
+        if len(profile) == 0:
+            top = self._rank(s, seen, k)
+            return [(int(self.catalog[c]), 0.0) for c in top], True
+        top = self._rank(s, seen, k)
+        return [(int(self.catalog[c]), float(s[c])) for c in top], False
+
+    def recommend_items(self, recent_items: list[int], k: int = 10) -> tuple[list, bool]:
+        """Top-k for an anonymous session given recently played tracks (they are excluded)."""
+        pos = self._position()
+        profile = np.array(sorted({pos[i] for i in recent_items if i in pos}), dtype=np.int64)
+        if len(profile) == 0:
+            return self._fallback(np.empty(0, dtype=np.int64), k), True
+        s = self.scores(profile)
+        top = self._rank(s, profile, k)
+        return [(int(self.catalog[c]), float(s[c])) for c in top], False
+
+    def _fallback(self, exclude: np.ndarray, k: int) -> list[tuple[int, float]]:
+        keep = self.fallback[~np.isin(self.fallback, exclude)][:k]
+        return [(int(self.catalog[c]), 0.0) for c in keep]
