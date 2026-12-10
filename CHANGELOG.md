@@ -10,6 +10,9 @@ versions follow SemVer.
   (`music_recsys.analysis`, `scripts/check_m4_data.py`).
 - M4 code (#19): time-filtered and time-decayed training matrices (`weighted_train`),
   `scripts/run_m4_recency.py` with a reproduction gate on the M3 validation numbers.
+- M4 results (`results/m4_recency.json`, Actions run 48652584532), report and ADR-0004: item kNN on
+  the last 30 days adopted; test NDCG@10 0.0239 vs 0.0122 for 7-day popularity
+  (Δ +0.0117 [+0.0087, +0.0148]). `scripts/report_m4.py` generates the tables.
 
 ## [0.3.0] - 2026-12-11
 
