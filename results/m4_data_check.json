@@ -1,0 +1,43 @@
+{
+  "experiment": "m4_data_check",
+  "reproduction_gate": {
+    "expected": {
+      "rows": 46467212,
+      "t_max": 26000000
+    },
+    "observed": {
+      "rows": 46467212,
+      "t_max": 26000000
+    },
+    "passed": true,
+    "positives": 29439278
+  },
+  "validation_bounds": {
+    "train_end": 25823600,
+    "start": 25825400,
+    "end": 25911800
+  },
+  "validation": {
+    "window_pairs": 127304,
+    "window_pairs_repeat_share": 0.6692955445233457,
+    "window_events_on_repeat_pairs_share": 0.6865845249454982,
+    "new_targets": 42100,
+    "new_targets_unseen_in_train_share": 0.04235154394299288,
+    "new_targets_first_seen_within_days_share": {
+      "1": 0.007030878859857482,
+      "7": 0.02959619952494062,
+      "30": 0.09817102137767221
+    },
+    "new_targets_age_days_quantiles_seen_only": {
+      "0.1": 28.14415509259259,
+      "0.25": 134.40480324074073,
+      "0.5": 292.00775462962963,
+      "0.75": 298.43391203703703,
+      "0.9": 298.6902199074074
+    }
+  },
+  "environment": {
+    "git_commit": "16113ead92876f425444fdd1295ca579f0cd2efe",
+    "run_id": "48651373006"
+  }
+}
