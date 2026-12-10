@@ -24,7 +24,11 @@ def test_summarise_events_hand_values():
     s = summarise_events(table, last_days=2)
     assert (s["rows"], s["users"], s["items"]) == (6, 3, 4)
     assert s["span_days"] == pytest.approx(2.0, abs=0.01)
-    assert s["events_per_day"] == {"median": 1.0, "min": 1, "max": 3}
+    assert s["events_per_day"] == {
+        "median": 2.0,
+        "min": 1,
+        "max": 3,
+    }  # days 0, 1, 2: 2, 1, 3 events
     assert s["last_days"] == [
         {"day": 1, "events": 1, "users": 1},
         {"day": 2, "events": 3, "users": 1},
