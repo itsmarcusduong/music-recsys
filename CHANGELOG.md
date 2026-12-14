@@ -10,6 +10,9 @@ versions follow SemVer.
   package) over the existing API; illustrative synthesized audio because Yambda has no audio
   (ADR-0005). Read-only endpoints `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`.
   The CI Docker smoke test also requests the page.
+- M7 probe (#33): `music_recsys.listenbrainz` (listen statistics, Spotify links, streamed tar and
+  Parquet readers), `scripts/probe_listenbrainz.py`, eval job `m7-probe`, extra `.[listenbrainz]`,
+  ADR-0006 (proposed).
 
 ## [1.0.0] - 2026-12-11
 

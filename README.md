@@ -100,7 +100,8 @@ ruff check . && ruff format --check . && pytest
 ```
 
 Extras: `.[serve]` is the HTTP service only (numpy, FastAPI); `.[yambda]` reads Yambda and runs
-the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2). Experiments are run by the
+the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2); `.[listenbrainz]` reads
+ListenBrainz dumps for the second dataset (M7, in progress). Experiments are run by the
 `eval` workflow (Actions > eval > Run workflow, choose a job), which downloads the data at a pinned
 revision and commits the results file; nothing is computed by hand.
 
