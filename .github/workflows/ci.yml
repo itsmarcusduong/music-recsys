@@ -20,7 +20,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install
-        run: pip install -e ".[dev,legacy,yambda,serve]"
+        run: pip install -e ".[dev,legacy,yambda,serve,listenbrainz]"
       - name: Lint
         run: ruff check .
       - name: Format check

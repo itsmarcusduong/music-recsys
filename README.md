@@ -95,7 +95,7 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 ## Quick start
 
 ```bash
-pip install -e ".[dev,legacy,yambda,serve]"
+pip install -e ".[dev,legacy,yambda,serve,listenbrainz]"
 ruff check . && ruff format --check . && pytest
 ```
 
