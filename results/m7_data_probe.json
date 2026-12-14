@@ -2,21 +2,123 @@
   "milestone": "M7",
   "issue": 33,
   "purpose": "feasibility probe, no model and no quality metric",
-  "accessed": "2026-12-14T20:49:29.530371+00:00",
+  "accessed": "2026-12-14T21:08:18.332324+00:00",
   "base_url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/",
-  "git_commit": "c89ab3e126ccfc694ad942393cb40c9c0e20bc16",
+  "git_commit": "15eeb56e14f25598df50a57d95362d389a9b9f98",
   "env": {
     "python": "3.12.16",
     "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
     "cpus": 4
   },
   "errors": {},
-  "sample": {
+  "sample_members": {
     "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/sample/listenbrainz-sample-20250610-094311-full/listenbrainz-sample-dump-20250610-094311.tar.zst",
     "members_read": 25,
     "bytes_read": 2420517782,
     "stopped_by": null,
-    "seconds": 17.0,
+    "seconds": 16.3,
+    "members": [
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/SCHEMA_SEQUENCE",
+        "bytes": 1
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/TIMESTAMP",
+        "bytes": 26
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/COPYING",
+        "bytes": 6390
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/metadata/artists_cache.jsonl",
+        "bytes": 200368176
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/metadata/recordings_cache.jsonl",
+        "bytes": 1602060286
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/metadata/release_groups_cache.jsonl",
+        "bytes": 341919996
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/mlhd_recording.csv",
+        "bytes": 52
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/mlhd_release_group.csv",
+        "bytes": 56
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/mlhd_top_recording.csv",
+        "bytes": 44538810
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/recording.csv",
+        "bytes": 52
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/release_group.csv",
+        "bytes": 607397
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/popularity/top_recording.csv",
+        "bytes": 90426440
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/artist_country_code.parquet",
+        "bytes": 291998
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/artist_credit.parquet",
+        "bytes": 2956714
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/artist_genre.parquet",
+        "bytes": 26629711
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/artist_tag.parquet",
+        "bytes": 29747984
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/recording_artist.parquet",
+        "bytes": 19140341
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/recording_feedback.parquet",
+        "bytes": 1884832
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/recording_genre.parquet",
+        "bytes": 2486781
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/recording_length.parquet",
+        "bytes": 20210227
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/recording_tag.parquet",
+        "bytes": 2811517
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/release_group_genre.parquet",
+        "bytes": 12460381
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/release_group_metadata.parquet",
+        "bytes": 2946305
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/release_group_tag.parquet",
+        "bytes": 14838852
+      },
+      {
+        "name": "listenbrainz-sample-dump-20250610-094311/lbdump/spark/release_metadata.parquet",
+        "bytes": 4184457
+      }
+    ],
     "stats": {
       "listens": 0,
       "malformed": 0,
@@ -82,14 +184,1074 @@
     }
   },
   "incremental": {
-    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/incremental/listenbrainz-dump-2848-20261214-000002-incremental/listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst",
-    "members_read": 4,
-    "bytes_read": 6455,
-    "stopped_by": null,
-    "seconds": 1.0,
+    "tried": [
+      {
+        "dir": "listenbrainz-dump-2848-20261214-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2847-20261214-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2846-20261213-000003-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2846-20261213-000003-incremental.tar.zst",
+          "listenbrainz-listens-dump-2846-20261213-000003-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2846-20261213-000003-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2846-20261213-000003-incremental.tar",
+          "listenbrainz-spark-dump-2846-20261213-000003-incremental.tar.md5",
+          "listenbrainz-spark-dump-2846-20261213-000003-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2845-20261213-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2845-20261213-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2845-20261213-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2845-20261213-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2845-20261213-000002-incremental.tar",
+          "listenbrainz-spark-dump-2845-20261213-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2845-20261213-000002-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2844-20261212-000003-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2844-20261212-000003-incremental.tar.zst",
+          "listenbrainz-listens-dump-2844-20261212-000003-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2844-20261212-000003-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2844-20261212-000003-incremental.tar",
+          "listenbrainz-spark-dump-2844-20261212-000003-incremental.tar.md5",
+          "listenbrainz-spark-dump-2844-20261212-000003-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2843-20261212-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2843-20261212-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2843-20261212-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2843-20261212-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2843-20261212-000002-incremental.tar",
+          "listenbrainz-spark-dump-2843-20261212-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2843-20261212-000002-incremental.tar.sha256"
+        ]
+      }
+    ],
+    "stats": null
+  },
+  "spark_head": {
+    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/fullexport/listenbrainz-dump-2789-20261115-000003-full/listenbrainz-spark-dump-2789-20261115-000003-full.tar",
+    "dump_time": "2026-11-15T00:00:03+00:00",
+    "members_read": 65,
+    "bytes_read": 3179457138,
+    "stopped_by": "bytes",
+    "seconds": 196.8,
+    "mb_per_second": 15.4,
+    "totals": {
+      "parquet_files": 62,
+      "listens": 42439145,
+      "users_with_listens_in_last_365d": 0,
+      "distinct_recording_mbids": 1791999,
+      "first_listen": "2002-10-01T00:00:01+00:00",
+      "last_listen": "2007-04-01T00:00:00+00:00",
+      "listens_last_30d": 0,
+      "listens_last_60d": 0,
+      "listens_last_365d": 0,
+      "users_last_30d": 0,
+      "users_last_60d": 0,
+      "users_last_365d": 0,
+      "non_null_share": {
+        "listened_at": 1.0,
+        "created": 1.0,
+        "user_id": 1.0,
+        "recording_msid": 1.0,
+        "artist_name": 1.0,
+        "artist_credit_id": 0.9054,
+        "release_name": 0.9196,
+        "release_mbid": 0.9051,
+        "recording_name": 1.0,
+        "recording_mbid": 0.9078,
+        "artist_credit_mbids": 0.9054
+      }
+    },
+    "listens_by_month": {
+      "2002-10": 1103,
+      "2002-11": 326,
+      "2002-12": 310,
+      "2003-01": 401,
+      "2003-02": 283,
+      "2003-03": 302,
+      "2003-04": 289,
+      "2003-05": 298,
+      "2003-06": 305,
+      "2003-07": 329,
+      "2003-08": 333,
+      "2003-09": 318,
+      "2003-10": 70,
+      "2003-11": 86,
+      "2003-12": 85,
+      "2004-01": 92,
+      "2004-02": 71,
+      "2004-03": 85,
+      "2004-04": 93,
+      "2004-05": 90,
+      "2004-06": 86,
+      "2004-07": 96,
+      "2004-08": 122,
+      "2004-09": 133,
+      "2004-10": 124,
+      "2004-11": 136,
+      "2004-12": 133,
+      "2005-01": 141,
+      "2005-02": 2648084,
+      "2005-03": 469426,
+      "2005-04": 535022,
+      "2005-05": 532941,
+      "2005-06": 646295,
+      "2005-07": 685954,
+      "2005-08": 708485,
+      "2005-09": 797723,
+      "2005-10": 866417,
+      "2005-11": 860148,
+      "2005-12": 913557,
+      "2006-01": 1449725,
+      "2006-02": 1486734,
+      "2006-03": 1758161,
+      "2006-04": 1763420,
+      "2006-05": 1984304,
+      "2006-06": 1934854,
+      "2006-07": 2015583,
+      "2006-08": 2164181,
+      "2006-09": 2231900,
+      "2006-10": 2435550,
+      "2006-11": 2519224,
+      "2006-12": 2580454,
+      "2007-01": 2834786,
+      "2007-02": 2660615,
+      "2007-03": 2949360,
+      "2007-04": 2
+    },
+    "schema": {
+      "listened_at": "timestamp[ns]",
+      "created": "timestamp[ns]",
+      "user_id": "int64",
+      "recording_msid": "string",
+      "artist_name": "string",
+      "artist_credit_id": "int64",
+      "release_name": "string",
+      "release_mbid": "string",
+      "recording_name": "string",
+      "recording_mbid": "string",
+      "artist_credit_mbids": "list<element: string>"
+    },
+    "parquet_files": [
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/0.parquet",
+        "bytes": 70680,
+        "rows": 1103,
+        "users": 4,
+        "user_id_min": 6897,
+        "user_id_max": 205978,
+        "first": "2002-10-01T00:00:01+00:00",
+        "last": "2002-10-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1.parquet",
+        "bytes": 24648,
+        "rows": 326,
+        "users": 5,
+        "user_id_min": 2272,
+        "user_id_max": 205978,
+        "first": "2002-11-01T01:25:00+00:00",
+        "last": "2002-11-30T21:56:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/2.parquet",
+        "bytes": 21467,
+        "rows": 310,
+        "users": 4,
+        "user_id_min": 6897,
+        "user_id_max": 205978,
+        "first": "2002-12-01T00:49:00+00:00",
+        "last": "2002-12-31T23:20:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/3.parquet",
+        "bytes": 25584,
+        "rows": 401,
+        "users": 5,
+        "user_id_min": 6897,
+        "user_id_max": 205978,
+        "first": "2003-01-01T02:13:00+00:00",
+        "last": "2003-01-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/4.parquet",
+        "bytes": 19762,
+        "rows": 283,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 205978,
+        "first": "2003-02-01T00:44:00+00:00",
+        "last": "2003-02-28T23:02:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/5.parquet",
+        "bytes": 22344,
+        "rows": 302,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 205978,
+        "first": "2003-03-01T01:55:00+00:00",
+        "last": "2003-03-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/6.parquet",
+        "bytes": 20893,
+        "rows": 289,
+        "users": 5,
+        "user_id_min": 13858,
+        "user_id_max": 205978,
+        "first": "2003-04-01T00:26:00+00:00",
+        "last": "2003-04-30T23:50:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/7.parquet",
+        "bytes": 22057,
+        "rows": 298,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 205978,
+        "first": "2003-05-01T02:44:00+00:00",
+        "last": "2003-05-31T23:52:54+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/8.parquet",
+        "bytes": 25267,
+        "rows": 305,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 205978,
+        "first": "2003-06-01T01:15:00+00:00",
+        "last": "2003-06-30T23:25:35+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/9.parquet",
+        "bytes": 22051,
+        "rows": 329,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 205978,
+        "first": "2003-07-01T00:39:00+00:00",
+        "last": "2003-07-31T23:10:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/10.parquet",
+        "bytes": 25404,
+        "rows": 333,
+        "users": 5,
+        "user_id_min": 43854,
+        "user_id_max": 205978,
+        "first": "2003-08-01T02:03:00+00:00",
+        "last": "2003-08-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/11.parquet",
+        "bytes": 25650,
+        "rows": 318,
+        "users": 5,
+        "user_id_min": 43854,
+        "user_id_max": 205978,
+        "first": "2003-09-01T00:34:00+00:00",
+        "last": "2003-09-30T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/12.parquet",
+        "bytes": 14619,
+        "rows": 70,
+        "users": 4,
+        "user_id_min": 43854,
+        "user_id_max": 142888,
+        "first": "2003-10-01T23:00:00+00:00",
+        "last": "2003-10-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/13.parquet",
+        "bytes": 16189,
+        "rows": 86,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2003-11-01T23:00:00+00:00",
+        "last": "2003-11-29T23:07:11+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/14.parquet",
+        "bytes": 16341,
+        "rows": 85,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2003-12-01T00:31:43+00:00",
+        "last": "2003-12-31T01:45:36+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/15.parquet",
+        "bytes": 18459,
+        "rows": 92,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2004-01-02T01:33:59+00:00",
+        "last": "2004-01-31T04:33:16+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/16.parquet",
+        "bytes": 16449,
+        "rows": 71,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2004-02-01T00:54:11+00:00",
+        "last": "2004-02-28T23:28:08+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/17.parquet",
+        "bytes": 17727,
+        "rows": 85,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2004-03-01T22:41:48+00:00",
+        "last": "2004-03-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/18.parquet",
+        "bytes": 18523,
+        "rows": 93,
+        "users": 3,
+        "user_id_min": 138674,
+        "user_id_max": 142888,
+        "first": "2004-04-01T02:49:06+00:00",
+        "last": "2004-04-30T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/19.parquet",
+        "bytes": 18693,
+        "rows": 90,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-05-01T00:01:32+00:00",
+        "last": "2004-05-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/20.parquet",
+        "bytes": 18129,
+        "rows": 86,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-06-01T03:04:08+00:00",
+        "last": "2004-06-30T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/21.parquet",
+        "bytes": 18773,
+        "rows": 96,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-07-01T00:48:03+00:00",
+        "last": "2004-07-31T03:49:01+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/22.parquet",
+        "bytes": 21699,
+        "rows": 122,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-08-01T00:01:56+00:00",
+        "last": "2004-08-31T23:00:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/23.parquet",
+        "bytes": 22969,
+        "rows": 133,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-09-01T00:55:24+00:00",
+        "last": "2004-09-30T23:00:16+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/24.parquet",
+        "bytes": 21905,
+        "rows": 124,
+        "users": 4,
+        "user_id_min": 138674,
+        "user_id_max": 185727,
+        "first": "2004-10-01T00:05:30+00:00",
+        "last": "2004-10-31T02:45:45+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/25.parquet",
+        "bytes": 22561,
+        "rows": 136,
+        "users": 5,
+        "user_id_min": 138674,
+        "user_id_max": 237395,
+        "first": "2004-11-01T00:19:59+00:00",
+        "last": "2004-11-30T23:39:42+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/26.parquet",
+        "bytes": 22975,
+        "rows": 133,
+        "users": 4,
+        "user_id_min": 37176,
+        "user_id_max": 142888,
+        "first": "2004-12-01T00:59:35+00:00",
+        "last": "2004-12-31T18:30:00+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/27.parquet",
+        "bytes": 23706,
+        "rows": 141,
+        "users": 5,
+        "user_id_min": 7965,
+        "user_id_max": 142888,
+        "first": "2005-01-01T00:34:17+00:00",
+        "last": "2005-01-31T23:21:27+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/28.parquet",
+        "bytes": 139273285,
+        "rows": 2188744,
+        "users": 951,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-02-01T01:23:52+00:00",
+        "last": "2005-02-13T23:43:47+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/29.parquet",
+        "bytes": 31138753,
+        "rows": 459340,
+        "users": 781,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-02-13T23:43:47+00:00",
+        "last": "2005-02-28T23:59:45+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/30.parquet",
+        "bytes": 31977428,
+        "rows": 469426,
+        "users": 479,
+        "user_id_min": 11,
+        "user_id_max": 239487,
+        "first": "2005-03-01T00:00:02+00:00",
+        "last": "2005-03-31T23:59:59+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/31.parquet",
+        "bytes": 36300222,
+        "rows": 535022,
+        "users": 530,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-04-01T00:00:01+00:00",
+        "last": "2005-04-30T23:59:54+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/32.parquet",
+        "bytes": 35926613,
+        "rows": 532941,
+        "users": 587,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-05-01T00:00:14+00:00",
+        "last": "2005-05-31T23:59:57+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/33.parquet",
+        "bytes": 44167267,
+        "rows": 646295,
+        "users": 658,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-06-01T00:00:05+00:00",
+        "last": "2005-06-30T23:59:59+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/34.parquet",
+        "bytes": 44986632,
+        "rows": 685954,
+        "users": 700,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-07-01T00:00:15+00:00",
+        "last": "2005-07-31T23:59:58+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/35.parquet",
+        "bytes": 49639490,
+        "rows": 708485,
+        "users": 766,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-08-01T00:00:01+00:00",
+        "last": "2005-08-31T23:59:58+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/36.parquet",
+        "bytes": 56534836,
+        "rows": 797723,
+        "users": 845,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-09-01T00:00:01+00:00",
+        "last": "2005-09-30T23:59:58+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/37.parquet",
+        "bytes": 62077819,
+        "rows": 866417,
+        "users": 907,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-10-01T00:00:06+00:00",
+        "last": "2005-10-31T23:59:59+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/38.parquet",
+        "bytes": 62492515,
+        "rows": 860149,
+        "users": 955,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-11-01T00:00:05+00:00",
+        "last": "2005-12-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/39.parquet",
+        "bytes": 66991716,
+        "rows": 913556,
+        "users": 1026,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2005-12-01T00:00:03+00:00",
+        "last": "2005-12-31T23:29:52+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/40.parquet",
+        "bytes": 106176932,
+        "rows": 1449726,
+        "users": 1497,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2006-01-01T00:01:59+00:00",
+        "last": "2006-02-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/41.parquet",
+        "bytes": 110176064,
+        "rows": 1486734,
+        "users": 1612,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2006-02-01T00:00:01+00:00",
+        "last": "2006-03-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/42.parquet",
+        "bytes": 133687579,
+        "rows": 1758161,
+        "users": 1750,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2006-03-01T00:00:08+00:00",
+        "last": "2006-04-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/43.parquet",
+        "bytes": 133859632,
+        "rows": 1763420,
+        "users": 1849,
+        "user_id_min": 11,
+        "user_id_max": 241073,
+        "first": "2006-04-01T00:00:01+00:00",
+        "last": "2006-05-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/44.parquet",
+        "bytes": 150970570,
+        "rows": 1984306,
+        "users": 1968,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-05-01T00:00:01+00:00",
+        "last": "2006-06-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/45.parquet",
+        "bytes": 148809046,
+        "rows": 1934852,
+        "users": 2078,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-06-01T00:00:01+00:00",
+        "last": "2006-07-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/46.parquet",
+        "bytes": 155739860,
+        "rows": 2015584,
+        "users": 2163,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-07-01T00:00:02+00:00",
+        "last": "2006-08-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/47.parquet",
+        "bytes": 168390761,
+        "rows": 2164180,
+        "users": 2255,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-08-01T00:00:01+00:00",
+        "last": "2006-09-01T00:00:00+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/48.parquet",
+        "bytes": 168843760,
+        "rows": 2186195,
+        "users": 2375,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-09-01T00:00:02+00:00",
+        "last": "2006-09-30T10:43:20+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/49.parquet",
+        "bytes": 3399007,
+        "rows": 45704,
+        "users": 1182,
+        "user_id_min": 14,
+        "user_id_max": 241366,
+        "first": "2006-09-30T10:43:21+00:00",
+        "last": "2006-09-30T23:59:59+00:00",
+        "disk_free_gb": 89.8
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/50.parquet",
+        "bytes": 170077541,
+        "rows": 2188116,
+        "users": 2453,
+        "user_id_min": 1,
+        "user_id_max": 242178,
+        "first": "2006-10-01T00:00:01+00:00",
+        "last": "2006-10-29T00:31:16+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/51.parquet",
+        "bytes": 17782725,
+        "rows": 247505,
+        "users": 1997,
+        "user_id_min": 11,
+        "user_id_max": 242178,
+        "first": "2006-10-29T00:31:16+00:00",
+        "last": "2006-11-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/52.parquet",
+        "bytes": 169729664,
+        "rows": 2187561,
+        "users": 2552,
+        "user_id_min": 10,
+        "user_id_max": 242178,
+        "first": "2006-11-01T00:00:01+00:00",
+        "last": "2006-11-27T07:35:16+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/53.parquet",
+        "bytes": 24097898,
+        "rows": 331657,
+        "users": 2112,
+        "user_id_min": 11,
+        "user_id_max": 242178,
+        "first": "2006-11-27T07:35:18+00:00",
+        "last": "2006-12-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/54.parquet",
+        "bytes": 169885820,
+        "rows": 2183559,
+        "users": 2629,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2006-12-01T00:00:03+00:00",
+        "last": "2006-12-26T22:43:47+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/55.parquet",
+        "bytes": 28774366,
+        "rows": 396993,
+        "users": 2104,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2006-12-26T22:43:49+00:00",
+        "last": "2007-01-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/56.parquet",
+        "bytes": 171414258,
+        "rows": 2187155,
+        "users": 2692,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-01-01T00:00:01+00:00",
+        "last": "2007-01-25T07:28:36+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/57.parquet",
+        "bytes": 49586776,
+        "rows": 647529,
+        "users": 2498,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-01-25T07:28:36+00:00",
+        "last": "2007-02-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/58.parquet",
+        "bytes": 170612761,
+        "rows": 2184116,
+        "users": 2797,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-02-01T00:00:01+00:00",
+        "last": "2007-02-24T00:49:37+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/59.parquet",
+        "bytes": 35582298,
+        "rows": 476504,
+        "users": 2496,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-02-24T00:49:38+00:00",
+        "last": "2007-03-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/60.parquet",
+        "bytes": 170693950,
+        "rows": 2184608,
+        "users": 2879,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-03-01T00:00:01+00:00",
+        "last": "2007-03-23T11:48:02+00:00",
+        "disk_free_gb": 89.6
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/61.parquet",
+        "bytes": 59017347,
+        "rows": 764688,
+        "users": 2699,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2007-03-23T11:48:03+00:00",
+        "last": "2007-04-01T00:00:00+00:00",
+        "disk_free_gb": 89.7
+      }
+    ],
+    "texts": {
+      "listenbrainz-spark-dump-2789-20261115-000003-full/SCHEMA_SEQUENCE": "1",
+      "listenbrainz-spark-dump-2789-20261115-000003-full/TIMESTAMP": "2026-11-15 00:00:03.080727+00:00",
+      "listenbrainz-spark-dump-2789-20261115-000003-full/COPYING": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nStatement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer\nexclusive Copyright and Related Rights (defined below) upon the creator\nand subsequent owner(s) (each and all, an \"owner\") of an original work\nof authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work\nfor the purpose of contributing to a commons of creative, cultural and\nscientific works (\"Commons\") that the public can reliably and without\nfear of later claims of infringement build upon, modify, incorporate in\nother works, reuse and redistribute as freely as possible in any form\nwhatsoever and for any purposes, including without limitation commercial\npurposes. These owners may contribute to the Commons to promote the\nideal of a free culture and the further production of creative, cultural\nand scientific works, or to gain reputation or greater distribution for\ntheir Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any\nexpectation of additional consideration or compensation, the person\nassociating CC0 with a Work (the \"Affirmer\"), to the extent that he or\nshe is an owner of Copyright and Related Rights in the Work, voluntarily\nelects to apply CC0 to the Work and publicly distribute the Work under\nits terms, with knowledge of his or her Copyright and Related Rights in\nthe Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. Copyright and Related Rights. A Work made available under CC0 may\nbe protected by copyright and related or neighboring rights (\"Copyright\nand Related Rights\"). Copyright and Related Rights include, but are not\nlimited to, the following:\n\nthe right to reproduce, adapt, distribute, perform, display, communicate,\nand translate a Work; moral rights retained by the original author(s)\nand/or performer(s); publicity and privacy rights pertaining to a person's\nimage or l"
+    }
+  },
+  "listens_head": {
+    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/fullexport/listenbrainz-dump-2789-20261115-000003-full/listenbrainz-listens-dump-2789-20261115-000003-full.tar.zst",
+    "members_read": 48,
+    "bytes_read": 8315471690,
+    "stopped_by": "bytes",
+    "seconds": 86.7,
+    "members": [
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/SCHEMA_SEQUENCE",
+        "bytes": 1
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/TIMESTAMP",
+        "bytes": 32
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/COPYING",
+        "bytes": 6390
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2002/10.listens",
+        "bytes": 349762
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2002/11.listens",
+        "bytes": 102632
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2002/12.listens",
+        "bytes": 97778
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/1.listens",
+        "bytes": 138510
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/2.listens",
+        "bytes": 77845
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/3.listens",
+        "bytes": 82478
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/4.listens",
+        "bytes": 80166
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/5.listens",
+        "bytes": 84071
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/6.listens",
+        "bytes": 85544
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/7.listens",
+        "bytes": 89438
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/8.listens",
+        "bytes": 93284
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/9.listens",
+        "bytes": 89068
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/10.listens",
+        "bytes": 20171
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/11.listens",
+        "bytes": 25057
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2003/12.listens",
+        "bytes": 25227
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/1.listens",
+        "bytes": 29067
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/2.listens",
+        "bytes": 22901
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/3.listens",
+        "bytes": 27383
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/4.listens",
+        "bytes": 29851
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/5.listens",
+        "bytes": 29003
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/6.listens",
+        "bytes": 28000
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/7.listens",
+        "bytes": 30290
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/8.listens",
+        "bytes": 38641
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/9.listens",
+        "bytes": 42390
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/10.listens",
+        "bytes": 39874
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/11.listens",
+        "bytes": 43973
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2004/12.listens",
+        "bytes": 43372
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/1.listens",
+        "bytes": 45809
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/2.listens",
+        "bytes": 1052816540
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/3.listens",
+        "bytes": 185410836
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/4.listens",
+        "bytes": 211689764
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/5.listens",
+        "bytes": 210253272
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/6.listens",
+        "bytes": 254968228
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/7.listens",
+        "bytes": 271157624
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/8.listens",
+        "bytes": 281384594
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/9.listens",
+        "bytes": 314774744
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/10.listens",
+        "bytes": 342756434
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/11.listens",
+        "bytes": 339089328
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/12.listens",
+        "bytes": 360577634
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/1.listens",
+        "bytes": 591526347
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/2.listens",
+        "bytes": 655677054
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/3.listens",
+        "bytes": 773778628
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/4.listens",
+        "bytes": 771702870
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/5.listens",
+        "bytes": 863339210
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/6.listens",
+        "bytes": 832670575
+      }
+    ],
     "stats": {
       "listens": 0,
-      "malformed": 0,
+      "malformed": 20043007,
       "users": 0,
       "first_listen": null,
       "last_listen": null,
@@ -102,2975 +1264,59 @@
       "top_music_service": {},
       "top_submission_client": {}
     },
-    "files": 4,
+    "files": 48,
     "largest_files": [
       {
-        "name": "listenbrainz-listens-dump-2848-20261214-000002-incremental/COPYING",
-        "bytes": 6390
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/2.listens",
+        "bytes": 1052816540
       },
       {
-        "name": "listenbrainz-listens-dump-2848-20261214-000002-incremental/START_TIMESTAMP",
-        "bytes": 32
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/5.listens",
+        "bytes": 863339210
       },
       {
-        "name": "listenbrainz-listens-dump-2848-20261214-000002-incremental/END_TIMESTAMP",
-        "bytes": 32
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/6.listens",
+        "bytes": 832670575
       },
       {
-        "name": "listenbrainz-listens-dump-2848-20261214-000002-incremental/SCHEMA_SEQUENCE",
-        "bytes": 1
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/3.listens",
+        "bytes": 773778628
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/4.listens",
+        "bytes": 771702870
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/2.listens",
+        "bytes": 655677054
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2006/1.listens",
+        "bytes": 591526347
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/12.listens",
+        "bytes": 360577634
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/10.listens",
+        "bytes": 342756434
+      },
+      {
+        "name": "listenbrainz-listens-dump-2789-20261115-000003-full/listens/2005/11.listens",
+        "bytes": 339089328
       }
     ],
     "texts": {
-      "listenbrainz-listens-dump-2848-20261214-000002-incremental/SCHEMA_SEQUENCE": "1",
-      "listenbrainz-listens-dump-2848-20261214-000002-incremental/START_TIMESTAMP": "2026-12-14 00:00:02.959004+00:00",
-      "listenbrainz-listens-dump-2848-20261214-000002-incremental/END_TIMESTAMP": "2026-12-14 00:00:02.760185+00:00",
-      "listenbrainz-listens-dump-2848-20261214-000002-incremental/COPYING": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nStatement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer\nexclusive Copyright and Related Rights (defined below) upon the creator\nand subsequent owner(s) (each and all, an \"owner\") of an original work\nof authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work\nfor the purpose of contributing to a commons of creative, cultural and\nscientific works (\"Commons\") that the public can reliably and without\nfear of later claims of infringement build upon, modify, incorporate in\nother works, reuse and redistribute as freely as possible in any form\nwhatsoever and for any purposes, including without limitation commercial\npurposes. These owners may contribute to the Commons to promote the\nideal of a free culture and the further production of creative, cultural\nand scientific works, or to gain reputation or greater distribution for\ntheir Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any\nexpectation of additional consideration or compensation, the person\nassociating CC0 with a Work (the \"Affirmer\"), to the extent that he or\nshe is an owner of Copyright and Related Rights in the Work, voluntarily\nelects to apply CC0 to the Work and publicly distribute the Work under\nits terms, with knowledge of his or her Copyright and Related Rights in\nthe Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. Copyright and Related Rights. A Work made available under CC0 may\nbe protected by copyright and related or neighboring rights (\"Copyright\nand Related Rights\"). Copyright and Related Rights include, but are not\nlimited to, the following:\n\nthe right to reproduce, adapt, distribute, perform, display, communicate,\nand translate a Work; moral rights retained by the original author(s)\nand/or performer(s); publicity and privacy rights pertaining to a person's\nimage or l"
-    }
-  },
-  "spark_head": {
-    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/fullexport/listenbrainz-dump-2789-20261115-000003-full/listenbrainz-spark-dump-2789-20261115-000003-full.tar",
-    "members_read": 89,
-    "bytes_read": 6394728472,
-    "stopped_by": "bytes",
-    "seconds": 925.1,
-    "mb_per_second": 6.6,
-    "parquet_files": [
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/0.parquet",
-        "bytes": 70680,
-        "disk_free_gb": 89.8,
-        "rows": 1103,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9683,
-          "release_name": 0.9782,
-          "release_mbid": 0.9737,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9737,
-          "artist_credit_mbids": 0.9737
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1.parquet",
-        "bytes": 24648,
-        "disk_free_gb": 89.8,
-        "rows": 326,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9663,
-          "release_name": 0.9939,
-          "release_mbid": 0.9755,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9755,
-          "artist_credit_mbids": 0.9755
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/2.parquet",
-        "bytes": 21467,
-        "disk_free_gb": 89.8,
-        "rows": 310,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8387,
-          "release_name": 1.0,
-          "release_mbid": 0.8516,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8516,
-          "artist_credit_mbids": 0.8516
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/3.parquet",
-        "bytes": 25584,
-        "disk_free_gb": 89.8,
-        "rows": 401,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9152,
-          "release_name": 0.99,
-          "release_mbid": 0.9202,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9202,
-          "artist_credit_mbids": 0.9202
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/4.parquet",
-        "bytes": 19762,
-        "disk_free_gb": 89.8,
-        "rows": 283,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.947,
-          "release_name": 0.9682,
-          "release_mbid": 0.947,
-          "recording_name": 1.0,
-          "recording_mbid": 0.947,
-          "artist_credit_mbids": 0.947
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/5.parquet",
-        "bytes": 22344,
-        "disk_free_gb": 89.8,
-        "rows": 302,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9007,
-          "release_name": 0.9603,
-          "release_mbid": 0.9007,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9007,
-          "artist_credit_mbids": 0.9007
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/6.parquet",
-        "bytes": 20893,
-        "disk_free_gb": 89.8,
-        "rows": 289,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8824,
-          "release_name": 0.9619,
-          "release_mbid": 0.8824,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8824,
-          "artist_credit_mbids": 0.8824
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/7.parquet",
-        "bytes": 22057,
-        "disk_free_gb": 89.8,
-        "rows": 298,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8255,
-          "release_name": 1.0,
-          "release_mbid": 0.8255,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8255,
-          "artist_credit_mbids": 0.8255
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/8.parquet",
-        "bytes": 25267,
-        "disk_free_gb": 89.8,
-        "rows": 305,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9213,
-          "release_name": 1.0,
-          "release_mbid": 0.9213,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9213,
-          "artist_credit_mbids": 0.9213
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/9.parquet",
-        "bytes": 22051,
-        "disk_free_gb": 89.8,
-        "rows": 329,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9058,
-          "release_name": 0.9726,
-          "release_mbid": 0.9058,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9058,
-          "artist_credit_mbids": 0.9058
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/10.parquet",
-        "bytes": 25404,
-        "disk_free_gb": 89.8,
-        "rows": 333,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9459,
-          "release_name": 0.997,
-          "release_mbid": 0.9459,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9459,
-          "artist_credit_mbids": 0.9459
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/11.parquet",
-        "bytes": 25650,
-        "disk_free_gb": 89.8,
-        "rows": 318,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.783,
-          "release_name": 0.9654,
-          "release_mbid": 0.7799,
-          "recording_name": 1.0,
-          "recording_mbid": 0.783,
-          "artist_credit_mbids": 0.783
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/12.parquet",
-        "bytes": 14619,
-        "disk_free_gb": 89.8,
-        "rows": 70,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9714,
-          "release_name": 1.0,
-          "release_mbid": 0.9714,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9714,
-          "artist_credit_mbids": 0.9714
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/13.parquet",
-        "bytes": 16189,
-        "disk_free_gb": 89.8,
-        "rows": 86,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9302,
-          "release_name": 1.0,
-          "release_mbid": 0.9302,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9302,
-          "artist_credit_mbids": 0.9302
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/14.parquet",
-        "bytes": 16341,
-        "disk_free_gb": 89.8,
-        "rows": 85,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9647,
-          "release_name": 1.0,
-          "release_mbid": 0.9647,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9647,
-          "artist_credit_mbids": 0.9647
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/15.parquet",
-        "bytes": 18459,
-        "disk_free_gb": 89.8,
-        "rows": 92,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9783,
-          "release_name": 1.0,
-          "release_mbid": 0.9783,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9783,
-          "artist_credit_mbids": 0.9783
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/16.parquet",
-        "bytes": 16449,
-        "disk_free_gb": 89.8,
-        "rows": 71,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9155,
-          "release_name": 1.0,
-          "release_mbid": 0.9155,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9155,
-          "artist_credit_mbids": 0.9155
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/17.parquet",
-        "bytes": 17727,
-        "disk_free_gb": 89.8,
-        "rows": 85,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9176,
-          "release_name": 1.0,
-          "release_mbid": 0.9176,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9176,
-          "artist_credit_mbids": 0.9176
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/18.parquet",
-        "bytes": 18523,
-        "disk_free_gb": 89.8,
-        "rows": 93,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9247,
-          "release_name": 1.0,
-          "release_mbid": 0.9247,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9247,
-          "artist_credit_mbids": 0.9247
-        },
-        "users": 3
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/19.parquet",
-        "bytes": 18693,
-        "disk_free_gb": 89.8,
-        "rows": 90,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9333,
-          "release_name": 1.0,
-          "release_mbid": 0.9333,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9333,
-          "artist_credit_mbids": 0.9333
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/20.parquet",
-        "bytes": 18129,
-        "disk_free_gb": 89.8,
-        "rows": 86,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9419,
-          "release_name": 1.0,
-          "release_mbid": 0.9419,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9419,
-          "artist_credit_mbids": 0.9419
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/21.parquet",
-        "bytes": 18773,
-        "disk_free_gb": 89.8,
-        "rows": 96,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8958,
-          "release_name": 1.0,
-          "release_mbid": 0.8958,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8958,
-          "artist_credit_mbids": 0.8958
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/22.parquet",
-        "bytes": 21699,
-        "disk_free_gb": 89.8,
-        "rows": 122,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9344,
-          "release_name": 1.0,
-          "release_mbid": 0.9344,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9344,
-          "artist_credit_mbids": 0.9344
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/23.parquet",
-        "bytes": 22969,
-        "disk_free_gb": 89.8,
-        "rows": 133,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9323,
-          "release_name": 1.0,
-          "release_mbid": 0.9323,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9323,
-          "artist_credit_mbids": 0.9323
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/24.parquet",
-        "bytes": 21905,
-        "disk_free_gb": 89.8,
-        "rows": 124,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9194,
-          "release_name": 1.0,
-          "release_mbid": 0.9194,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9194,
-          "artist_credit_mbids": 0.9194
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/25.parquet",
-        "bytes": 22561,
-        "disk_free_gb": 89.8,
-        "rows": 136,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8897,
-          "release_name": 1.0,
-          "release_mbid": 0.8971,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8897,
-          "artist_credit_mbids": 0.8971
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/26.parquet",
-        "bytes": 22975,
-        "disk_free_gb": 89.8,
-        "rows": 133,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8947,
-          "release_name": 1.0,
-          "release_mbid": 0.8947,
-          "recording_name": 1.0,
-          "recording_mbid": 0.8947,
-          "artist_credit_mbids": 0.8947
-        },
-        "users": 4
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/27.parquet",
-        "bytes": 23706,
-        "disk_free_gb": 89.8,
-        "rows": 141,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9362,
-          "release_name": 1.0,
-          "release_mbid": 0.9362,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9362,
-          "artist_credit_mbids": 0.9362
-        },
-        "users": 5
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/28.parquet",
-        "bytes": 139273285,
-        "disk_free_gb": 89.6,
-        "rows": 2188744,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9058,
-          "release_name": 0.9067,
-          "release_mbid": 0.9054,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9061,
-          "artist_credit_mbids": 0.9058
-        },
-        "users": 951
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/29.parquet",
-        "bytes": 31138753,
-        "disk_free_gb": 89.7,
-        "rows": 459340,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9003,
-          "release_name": 0.9016,
-          "release_mbid": 0.8999,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9006,
-          "artist_credit_mbids": 0.9006
-        },
-        "users": 781
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/30.parquet",
-        "bytes": 31977428,
-        "disk_free_gb": 89.7,
-        "rows": 469426,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9102,
-          "release_name": 0.9108,
-          "release_mbid": 0.9098,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9105,
-          "artist_credit_mbids": 0.9102
-        },
-        "users": 479
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/31.parquet",
-        "bytes": 36300222,
-        "disk_free_gb": 89.7,
-        "rows": 535022,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9121,
-          "release_name": 0.9128,
-          "release_mbid": 0.9117,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9123,
-          "artist_credit_mbids": 0.9121
-        },
-        "users": 530
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/32.parquet",
-        "bytes": 35926613,
-        "disk_free_gb": 89.7,
-        "rows": 532941,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9066,
-          "release_name": 0.9072,
-          "release_mbid": 0.9063,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9068,
-          "artist_credit_mbids": 0.9067
-        },
-        "users": 587
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/33.parquet",
-        "bytes": 44167267,
-        "disk_free_gb": 89.7,
-        "rows": 646295,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9093,
-          "release_name": 0.91,
-          "release_mbid": 0.909,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9094,
-          "artist_credit_mbids": 0.9093
-        },
-        "users": 658
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/34.parquet",
-        "bytes": 44986632,
-        "disk_free_gb": 89.7,
-        "rows": 685954,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9052,
-          "release_name": 0.9067,
-          "release_mbid": 0.9048,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9054,
-          "artist_credit_mbids": 0.9052
-        },
-        "users": 700
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/35.parquet",
-        "bytes": 49639490,
-        "disk_free_gb": 89.7,
-        "rows": 708485,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9119,
-          "release_name": 0.9131,
-          "release_mbid": 0.9116,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9121,
-          "artist_credit_mbids": 0.9119
-        },
-        "users": 766
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/36.parquet",
-        "bytes": 56534836,
-        "disk_free_gb": 89.7,
-        "rows": 797723,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9113,
-          "release_name": 0.9125,
-          "release_mbid": 0.9111,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9116,
-          "artist_credit_mbids": 0.9113
-        },
-        "users": 845
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/37.parquet",
-        "bytes": 62077819,
-        "disk_free_gb": 89.7,
-        "rows": 866417,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9043,
-          "release_name": 0.9055,
-          "release_mbid": 0.904,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9046,
-          "artist_credit_mbids": 0.9043
-        },
-        "users": 907
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/38.parquet",
-        "bytes": 62492515,
-        "disk_free_gb": 89.7,
-        "rows": 860149,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9096,
-          "release_name": 0.9105,
-          "release_mbid": 0.9094,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9099,
-          "artist_credit_mbids": 0.9096
-        },
-        "users": 955
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/39.parquet",
-        "bytes": 66991716,
-        "disk_free_gb": 89.7,
-        "rows": 913556,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9031,
-          "release_name": 0.9046,
-          "release_mbid": 0.9029,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9034,
-          "artist_credit_mbids": 0.9032
-        },
-        "users": 1026
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/40.parquet",
-        "bytes": 106176932,
-        "disk_free_gb": 89.7,
-        "rows": 1449726,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9012,
-          "release_name": 0.9074,
-          "release_mbid": 0.9009,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9038,
-          "artist_credit_mbids": 0.9012
-        },
-        "users": 1497
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/41.parquet",
-        "bytes": 110176064,
-        "disk_free_gb": 89.7,
-        "rows": 1486734,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.904,
-          "release_name": 0.9206,
-          "release_mbid": 0.9037,
-          "recording_name": 1.0,
-          "recording_mbid": 0.907,
-          "artist_credit_mbids": 0.904
-        },
-        "users": 1612
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/42.parquet",
-        "bytes": 133687579,
-        "disk_free_gb": 89.6,
-        "rows": 1758161,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9034,
-          "release_name": 0.9205,
-          "release_mbid": 0.9032,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9062,
-          "artist_credit_mbids": 0.9035
-        },
-        "users": 1750
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/43.parquet",
-        "bytes": 133859632,
-        "disk_free_gb": 89.6,
-        "rows": 1763420,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.901,
-          "release_name": 0.9177,
-          "release_mbid": 0.9006,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9037,
-          "artist_credit_mbids": 0.901
-        },
-        "users": 1849
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/44.parquet",
-        "bytes": 150970570,
-        "disk_free_gb": 89.6,
-        "rows": 1984306,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9019,
-          "release_name": 0.9184,
-          "release_mbid": 0.9017,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9046,
-          "artist_credit_mbids": 0.902
-        },
-        "users": 1968
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/45.parquet",
-        "bytes": 148809046,
-        "disk_free_gb": 89.6,
-        "rows": 1934852,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.8996,
-          "release_name": 0.9174,
-          "release_mbid": 0.8994,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9026,
-          "artist_credit_mbids": 0.8997
-        },
-        "users": 2078
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/46.parquet",
-        "bytes": 155739860,
-        "disk_free_gb": 89.6,
-        "rows": 2015584,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9039,
-          "release_name": 0.9237,
-          "release_mbid": 0.9037,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9071,
-          "artist_credit_mbids": 0.9039
-        },
-        "users": 2163
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/47.parquet",
-        "bytes": 168390761,
-        "disk_free_gb": 89.6,
-        "rows": 2164180,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9073,
-          "release_name": 0.9271,
-          "release_mbid": 0.9071,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9103,
-          "artist_credit_mbids": 0.9074
-        },
-        "users": 2255
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/48.parquet",
-        "bytes": 168843760,
-        "disk_free_gb": 89.6,
-        "rows": 2186195,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9078,
-          "release_name": 0.9271,
-          "release_mbid": 0.9075,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9109,
-          "artist_credit_mbids": 0.9078
-        },
-        "users": 2375
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/49.parquet",
-        "bytes": 3399007,
-        "disk_free_gb": 89.8,
-        "rows": 45704,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9061,
-          "release_name": 0.9261,
-          "release_mbid": 0.9058,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9087,
-          "artist_credit_mbids": 0.9061
-        },
-        "users": 1182
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/50.parquet",
-        "bytes": 170077541,
-        "disk_free_gb": 89.6,
-        "rows": 2188116,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9049,
-          "release_name": 0.9249,
-          "release_mbid": 0.9046,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9079,
-          "artist_credit_mbids": 0.905
-        },
-        "users": 2453
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/51.parquet",
-        "bytes": 17782725,
-        "disk_free_gb": 89.7,
-        "rows": 247505,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.906,
-          "release_name": 0.9256,
-          "release_mbid": 0.9057,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9086,
-          "artist_credit_mbids": 0.9061
-        },
-        "users": 1997
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/52.parquet",
-        "bytes": 169729664,
-        "disk_free_gb": 89.6,
-        "rows": 2187561,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9048,
-          "release_name": 0.9239,
-          "release_mbid": 0.9045,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9075,
-          "artist_credit_mbids": 0.9048
-        },
-        "users": 2552
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/53.parquet",
-        "bytes": 24097898,
-        "disk_free_gb": 89.7,
-        "rows": 331657,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.907,
-          "release_name": 0.9253,
-          "release_mbid": 0.9067,
-          "recording_name": 1.0,
-          "recording_mbid": 0.91,
-          "artist_credit_mbids": 0.907
-        },
-        "users": 2112
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/54.parquet",
-        "bytes": 169885820,
-        "disk_free_gb": 89.6,
-        "rows": 2183559,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9064,
-          "release_name": 0.9255,
-          "release_mbid": 0.9062,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9091,
-          "artist_credit_mbids": 0.9065
-        },
-        "users": 2629
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/55.parquet",
-        "bytes": 28774366,
-        "disk_free_gb": 89.7,
-        "rows": 396993,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9036,
-          "release_name": 0.9245,
-          "release_mbid": 0.9034,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9066,
-          "artist_credit_mbids": 0.9037
-        },
-        "users": 2104
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/56.parquet",
-        "bytes": 171414258,
-        "disk_free_gb": 89.6,
-        "rows": 2187155,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.905,
-          "release_name": 0.9237,
-          "release_mbid": 0.9048,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9082,
-          "artist_credit_mbids": 0.9051
-        },
-        "users": 2692
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/57.parquet",
-        "bytes": 49586776,
-        "disk_free_gb": 89.7,
-        "rows": 647529,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9047,
-          "release_name": 0.9235,
-          "release_mbid": 0.9044,
-          "recording_name": 1.0,
-          "recording_mbid": 0.908,
-          "artist_credit_mbids": 0.9049
-        },
-        "users": 2498
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/58.parquet",
-        "bytes": 170612761,
-        "disk_free_gb": 89.6,
-        "rows": 2184116,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9084,
-          "release_name": 0.9268,
-          "release_mbid": 0.9082,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9122,
-          "artist_credit_mbids": 0.9085
-        },
-        "users": 2797
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/59.parquet",
-        "bytes": 35582298,
-        "disk_free_gb": 89.7,
-        "rows": 476504,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9061,
-          "release_name": 0.9252,
-          "release_mbid": 0.9057,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9096,
-          "artist_credit_mbids": 0.9061
-        },
-        "users": 2496
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/60.parquet",
-        "bytes": 170693950,
-        "disk_free_gb": 89.6,
-        "rows": 2184608,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9086,
-          "release_name": 0.9284,
-          "release_mbid": 0.9084,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9118,
-          "artist_credit_mbids": 0.9087
-        },
-        "users": 2879
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/61.parquet",
-        "bytes": 59017347,
-        "disk_free_gb": 89.7,
-        "rows": 764688,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9058,
-          "release_name": 0.9265,
-          "release_mbid": 0.9057,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9096,
-          "artist_credit_mbids": 0.9059
-        },
-        "users": 2699
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/62.parquet",
-        "bytes": 171144067,
-        "disk_free_gb": 89.6,
-        "rows": 2183489,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9086,
-          "release_name": 0.9291,
-          "release_mbid": 0.9084,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9117,
-          "artist_credit_mbids": 0.9087
-        },
-        "users": 2994
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/63.parquet",
-        "bytes": 58922566,
-        "disk_free_gb": 89.7,
-        "rows": 763481,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9115,
-          "release_name": 0.9314,
-          "release_mbid": 0.9113,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9141,
-          "artist_credit_mbids": 0.9116
-        },
-        "users": 2733
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/64.parquet",
-        "bytes": 171070031,
-        "disk_free_gb": 89.6,
-        "rows": 2184949,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9088,
-          "release_name": 0.9282,
-          "release_mbid": 0.9086,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9116,
-          "artist_credit_mbids": 0.9089
-        },
-        "users": 3069
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/65.parquet",
-        "bytes": 81172447,
-        "disk_free_gb": 89.7,
-        "rows": 1037586,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.911,
-          "release_name": 0.9297,
-          "release_mbid": 0.9107,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9137,
-          "artist_credit_mbids": 0.911
-        },
-        "users": 2932
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/66.parquet",
-        "bytes": 170229001,
-        "disk_free_gb": 89.6,
-        "rows": 2182305,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9108,
-          "release_name": 0.9293,
-          "release_mbid": 0.9105,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9136,
-          "artist_credit_mbids": 0.9108
-        },
-        "users": 3196
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/67.parquet",
-        "bytes": 68761273,
-        "disk_free_gb": 89.7,
-        "rows": 890486,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9051,
-          "release_name": 0.9255,
-          "release_mbid": 0.9049,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9085,
-          "artist_credit_mbids": 0.9052
-        },
-        "users": 2959
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/68.parquet",
-        "bytes": 171708555,
-        "disk_free_gb": 89.6,
-        "rows": 2180891,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9108,
-          "release_name": 0.9313,
-          "release_mbid": 0.9106,
-          "recording_name": 1.0,
-          "recording_mbid": 0.914,
-          "artist_credit_mbids": 0.9109
-        },
-        "users": 3237
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/69.parquet",
-        "bytes": 72360407,
-        "disk_free_gb": 89.7,
-        "rows": 920782,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9056,
-          "release_name": 0.9261,
-          "release_mbid": 0.9053,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9087,
-          "artist_credit_mbids": 0.9056
-        },
-        "users": 2972
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/70.parquet",
-        "bytes": 173725236,
-        "disk_free_gb": 89.6,
-        "rows": 2187640,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9062,
-          "release_name": 0.9273,
-          "release_mbid": 0.9059,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9094,
-          "artist_credit_mbids": 0.9062
-        },
-        "users": 3301
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/71.parquet",
-        "bytes": 81618206,
-        "disk_free_gb": 89.7,
-        "rows": 1021707,
-        "row_groups": 1,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.907,
-          "release_name": 0.9272,
-          "release_mbid": 0.9068,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9102,
-          "artist_credit_mbids": 0.9071
-        },
-        "users": 3145
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/72.parquet",
-        "bytes": 173726295,
-        "disk_free_gb": 89.6,
-        "rows": 2183498,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9077,
-          "release_name": 0.9278,
-          "release_mbid": 0.9074,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9109,
-          "artist_credit_mbids": 0.9077
-        },
-        "users": 3376
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/73.parquet",
-        "bytes": 87880623,
-        "disk_free_gb": 89.7,
-        "rows": 1106778,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9029,
-          "release_name": 0.9256,
-          "release_mbid": 0.9026,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9063,
-          "artist_credit_mbids": 0.9029
-        },
-        "users": 3271
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/74.parquet",
-        "bytes": 171720944,
-        "disk_free_gb": 89.6,
-        "rows": 2185671,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9074,
-          "release_name": 0.9271,
-          "release_mbid": 0.9071,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9108,
-          "artist_credit_mbids": 0.9075
-        },
-        "users": 3498
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/75.parquet",
-        "bytes": 100943033,
-        "disk_free_gb": 89.7,
-        "rows": 1293755,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9077,
-          "release_name": 0.9277,
-          "release_mbid": 0.9073,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9109,
-          "artist_credit_mbids": 0.9078
-        },
-        "users": 3398
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/76.parquet",
-        "bytes": 172655778,
-        "disk_free_gb": 89.6,
-        "rows": 2182512,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.909,
-          "release_name": 0.9293,
-          "release_mbid": 0.9087,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9123,
-          "artist_credit_mbids": 0.9091
-        },
-        "users": 3602
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/77.parquet",
-        "bytes": 94893499,
-        "disk_free_gb": 89.7,
-        "rows": 1200743,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9044,
-          "release_name": 0.9247,
-          "release_mbid": 0.9041,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9078,
-          "artist_credit_mbids": 0.9045
-        },
-        "users": 3453
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/78.parquet",
-        "bytes": 173441058,
-        "disk_free_gb": 89.6,
-        "rows": 2183432,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9052,
-          "release_name": 0.9262,
-          "release_mbid": 0.9049,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9082,
-          "artist_credit_mbids": 0.9053
-        },
-        "users": 3628
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/79.parquet",
-        "bytes": 104161839,
-        "disk_free_gb": 89.7,
-        "rows": 1327271,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9035,
-          "release_name": 0.9261,
-          "release_mbid": 0.9032,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9066,
-          "artist_credit_mbids": 0.9036
-        },
-        "users": 3504
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/80.parquet",
-        "bytes": 173379821,
-        "disk_free_gb": 89.6,
-        "rows": 2185119,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9064,
-          "release_name": 0.9288,
-          "release_mbid": 0.9062,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9097,
-          "artist_credit_mbids": 0.9065
-        },
-        "users": 3732
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/81.parquet",
-        "bytes": 126754952,
-        "disk_free_gb": 89.6,
-        "rows": 1606170,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9009,
-          "release_name": 0.9251,
-          "release_mbid": 0.9006,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9054,
-          "artist_credit_mbids": 0.9009
-        },
-        "users": 3733
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/82.parquet",
-        "bytes": 174444813,
-        "disk_free_gb": 89.6,
-        "rows": 2185841,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9051,
-          "release_name": 0.928,
-          "release_mbid": 0.9049,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9082,
-          "artist_credit_mbids": 0.9051
-        },
-        "users": 3848
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/83.parquet",
-        "bytes": 119561175,
-        "disk_free_gb": 89.7,
-        "rows": 1518144,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.908,
-          "release_name": 0.931,
-          "release_mbid": 0.9077,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9113,
-          "artist_credit_mbids": 0.908
-        },
-        "users": 3771
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/84.parquet",
-        "bytes": 173581363,
-        "disk_free_gb": 89.6,
-        "rows": 2184104,
-        "row_groups": 3,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9076,
-          "release_name": 0.9297,
-          "release_mbid": 0.9073,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9109,
-          "artist_credit_mbids": 0.9077
-        },
-        "users": 3964
-      },
-      {
-        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/85.parquet",
-        "bytes": 147414352,
-        "disk_free_gb": 89.6,
-        "rows": 1838435,
-        "row_groups": 2,
-        "schema": {
-          "listened_at": "timestamp[ns]",
-          "created": "timestamp[ns]",
-          "user_id": "int64",
-          "recording_msid": "string",
-          "artist_name": "string",
-          "artist_credit_id": "int64",
-          "release_name": "string",
-          "release_mbid": "string",
-          "recording_name": "string",
-          "recording_mbid": "string",
-          "artist_credit_mbids": "list<element: string>"
-        },
-        "non_null_share": {
-          "listened_at": 1.0,
-          "created": 1.0,
-          "user_id": 1.0,
-          "recording_msid": 1.0,
-          "artist_name": 1.0,
-          "artist_credit_id": 0.9109,
-          "release_name": 0.9326,
-          "release_mbid": 0.9106,
-          "recording_name": 1.0,
-          "recording_mbid": 0.9139,
-          "artist_credit_mbids": 0.9109
-        },
-        "users": 3954
-      }
-    ],
-    "texts": {
-      "listenbrainz-spark-dump-2789-20261115-000003-full/SCHEMA_SEQUENCE": "1",
-      "listenbrainz-spark-dump-2789-20261115-000003-full/TIMESTAMP": "2026-11-15 00:00:03.080727+00:00",
-      "listenbrainz-spark-dump-2789-20261115-000003-full/COPYING": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nStatement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer\nexclusive Copyright and Related Rights (defined below) upon the creator\nand subsequent owner(s) (each and all, an \"owner\") of an original work\nof authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work\nfor the purpose of contributing to a commons of creative, cultural and\nscientific works (\"Commons\") that the public can reliably and without\nfear of later claims of infringement build upon, modify, incorporate in\nother works, reuse and redistribute as freely as possible in any form\nwhatsoever and for any purposes, including without limitation commercial\npurposes. These owners may contribute to the Commons to promote the\nideal of a free culture and the further production of creative, cultural\nand scientific works, or to gain reputation or greater distribution for\ntheir Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any\nexpectation of additional consideration or compensation, the person\nassociating CC0 with a Work (the \"Affirmer\"), to the extent that he or\nshe is an owner of Copyright and Related Rights in the Work, voluntarily\nelects to apply CC0 to the Work and publicly distribute the Work under\nits terms, with knowledge of his or her Copyright and Related Rights in\nthe Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. Copyright and Related Rights. A Work made available under CC0 may\nbe protected by copyright and related or neighboring rights (\"Copyright\nand Related Rights\"). Copyright and Related Rights include, but are not\nlimited to, the following:\n\nthe right to reproduce, adapt, distribute, perform, display, communicate,\nand translate a Work; moral rights retained by the original author(s)\nand/or performer(s); publicity and privacy rights pertaining to a person's\nimage or l"
+      "listenbrainz-listens-dump-2789-20261115-000003-full/SCHEMA_SEQUENCE": "1",
+      "listenbrainz-listens-dump-2789-20261115-000003-full/TIMESTAMP": "2026-11-15 00:00:03.080727+00:00",
+      "listenbrainz-listens-dump-2789-20261115-000003-full/COPYING": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nStatement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer\nexclusive Copyright and Related Rights (defined below) upon the creator\nand subsequent owner(s) (each and all, an \"owner\") of an original work\nof authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work\nfor the purpose of contributing to a commons of creative, cultural and\nscientific works (\"Commons\") that the public can reliably and without\nfear of later claims of infringement build upon, modify, incorporate in\nother works, reuse and redistribute as freely as possible in any form\nwhatsoever and for any purposes, including without limitation commercial\npurposes. These owners may contribute to the Commons to promote the\nideal of a free culture and the further production of creative, cultural\nand scientific works, or to gain reputation or greater distribution for\ntheir Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any\nexpectation of additional consideration or compensation, the person\nassociating CC0 with a Work (the \"Affirmer\"), to the extent that he or\nshe is an owner of Copyright and Related Rights in the Work, voluntarily\nelects to apply CC0 to the Work and publicly distribute the Work under\nits terms, with knowledge of his or her Copyright and Related Rights in\nthe Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. Copyright and Related Rights. A Work made available under CC0 may\nbe protected by copyright and related or neighboring rights (\"Copyright\nand Related Rights\"). Copyright and Related Rights include, but are not\nlimited to, the following:\n\nthe right to reproduce, adapt, distribute, perform, display, communicate,\nand translate a Work; moral rights retained by the original author(s)\nand/or performer(s); publicity and privacy rights pertaining to a person's\nimage or l"
     }
   },
   "runner": {
-    "peak_rss_mb": 259.9,
+    "peak_rss_mb": 1038.6,
     "disk_free_gb_at_end": 89.8,
-    "seconds": 948.2
+    "seconds": 453.4
   },
   "status": "OK"
 }
