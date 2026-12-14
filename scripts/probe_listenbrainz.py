@@ -151,12 +151,22 @@ def open_tail(url: str, max_bytes: int) -> tuple:
     if r.status != 206:
         r.close()
         raise RuntimeError(f"server ignored the Range request (status {r.status}, {ranges})")
-    chunk = r.read(32 << 20)
-    off = tar_header_offset(chunk)
-    if off is None:
-        r.close()
-        raise RuntimeError("no tar header in the first 32 MiB of the tail")
-    info = {"archive_bytes": size, "accept_ranges": ranges, "tail_start": start + off}
+    skipped = 0
+    while True:  # a member can be gigabytes long: scan 32 MiB windows until a header
+        chunk = r.read(32 << 20)
+        if not chunk:
+            r.close()
+            raise RuntimeError("no tar header in the tail")
+        off = tar_header_offset(chunk)
+        if off is not None:
+            break
+        skipped += len(chunk)
+    info = {
+        "archive_bytes": size,
+        "accept_ranges": ranges,
+        "tail_start": start + skipped + off,
+        "bytes_skipped_to_first_header": skipped + off,
+    }
     return Chain(chunk[off:], r), r, info
 
 
@@ -281,8 +291,8 @@ def newest_incremental_with_listens(max_dirs: int = 6) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/m7_data_probe.json")
-    ap.add_argument("--spark-gb", type=float, default=5.0, help="size of the tail to read")
-    ap.add_argument("--spark-minutes", type=float, default=25.0)
+    ap.add_argument("--spark-gb", type=float, default=8.0, help="size of the tail to read")
+    ap.add_argument("--spark-minutes", type=float, default=30.0)
     args = ap.parse_args(argv)
 
     started = datetime.now(timezone.utc)
@@ -291,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
         "earlier_runs": {
             "49389323884": "sample dump is metadata only; spark head = oldest months (2002-2007)",
             "49393096937": "listens JSON not parsed (field format); spark dump ordered by month",
+            "49395209779": "JSON time field is 'timestamp'; tail member longer than 32 MiB",
         },
         "issue": 33,
         "purpose": "feasibility probe, no model and no quality metric",
