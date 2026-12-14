@@ -171,3 +171,44 @@ def test_listen_time_profile(tmp_path):
     assert out["listens_last_60d"] == 3 and out["users_last_365d"] == {7, 11}
     assert out["by_month"] == {"2026-11": 2, "2026-10": 1, "2025-10": 1}
     assert out["recording_mbids"] == {"a", "b"}
+
+
+def test_to_unix_and_shape():
+    from music_recsys.listenbrainz import json_shape, to_unix
+
+    assert to_unix(1443521965) == 1443521965
+    assert to_unix("2015-09-29T10:19:25Z") == 1443521965
+    assert to_unix("2015-09-29T10:19:25") == 1443521965
+    assert to_unix("not a date") is None and to_unix(True) is None
+    s = ListenStats()
+    s.add(
+        {
+            "user_id": 1,
+            "listened_at": "2015-09-29T10:19:25+00:00",
+            "track_metadata": {"track_name": "a"},
+        }
+    )
+    assert s.summary()["listens"] == 1
+    assert json_shape({"a": 1, "b": {"c": "x"}, "d": [{"e": 1.0}], "f": None}) == {
+        "a": "int",
+        "b": {"c": "str"},
+        "d": [{"e": "float"}],
+        "f": "NoneType",
+    }
+
+
+def test_tar_tail_from_the_middle():
+    from music_recsys.listenbrainz import Chain, tar_header_offset
+
+    files = {f"x/{i}.parquet": bytes([i]) * (700 + i) for i in range(5)}
+    raw = _tar(files, zstd=False).getvalue()
+    start = (len(raw) // 2) // 512 * 512  # an arbitrary aligned point inside the archive
+    chunk = raw[start : start + 4096]
+    off = tar_header_offset(chunk)
+    assert off is not None
+    names = []
+    stream_members(
+        Chain(chunk[off:], io.BytesIO(raw[start + len(chunk) :])), lambda m, f: names.append(m.name)
+    )
+    assert names and names == [f"x/{i}.parquet" for i in range(5 - len(names), 5)]
+    assert tar_header_offset(b"\0" * 2048) is None
