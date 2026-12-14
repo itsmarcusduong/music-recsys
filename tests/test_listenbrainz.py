@@ -145,3 +145,29 @@ def test_parquet_file_stats(tmp_path):
     assert out["rows"] == 4 and out["row_groups"] == 2 and out["users"] == 3
     assert out["non_null_share"]["recording_mbid"] == 0.5
     assert (out["first"], out["last"]) == ("5", "40")
+
+
+def test_listen_time_profile(tmp_path):
+    from datetime import datetime, timezone
+
+    from music_recsys.listenbrainz import listen_time_profile
+
+    day = 86400
+    ref = int(datetime(2026, 11, 15, tzinfo=timezone.utc).timestamp())
+    secs = [ref - 1 * day, ref - 40 * day, ref - 400 * day, ref - 2 * day]
+    t = pa.table(
+        {
+            "listened_at": pa.array([s * 1_000_000_000 for s in secs], type=pa.timestamp("ns")),
+            "user_id": [7, 7, 9, 11],
+            "recording_mbid": ["a", "a", None, "b"],
+        }
+    )
+    path = tmp_path / "t.parquet"
+    pq.write_table(t, path)
+    out = listen_time_profile(str(path), ref)
+    assert out["rows"] == 4 and (out["user_id_min"], out["user_id_max"]) == (7, 11)
+    assert out["first"] == ref - 400 * day and out["last"] == ref - day
+    assert out["listens_last_30d"] == 2 and out["users_last_30d"] == {7, 11}
+    assert out["listens_last_60d"] == 3 and out["users_last_365d"] == {7, 11}
+    assert out["by_month"] == {"2026-11": 2, "2026-10": 1, "2025-10": 1}
+    assert out["recording_mbids"] == {"a", "b"}

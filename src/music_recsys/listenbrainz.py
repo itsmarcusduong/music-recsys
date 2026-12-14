@@ -157,6 +157,36 @@ def parquet_file_stats(path: str) -> dict:
     return out
 
 
+def listen_time_profile(path: str, ref: int, windows: tuple[int, ...] = (30, 60, 365)) -> dict:
+    """Time profile of a spark-dump Parquet file relative to ``ref`` (unix seconds).
+
+    Listens per calendar month, listens and users in the last ``d`` days before ``ref``, the
+    range of user ids and the distinct recording MBIDs. Reads three columns only.
+    """
+    import numpy as np
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    t = pq.read_table(path, columns=["listened_at", "user_id", "recording_mbid"])
+    secs = t["listened_at"].cast("int64").to_numpy() // 1_000_000_000
+    users = t["user_id"].to_numpy()
+    months = pc.value_counts(pc.strftime(t["listened_at"], format="%Y-%m")).to_pylist()
+    out: dict[str, Any] = {
+        "rows": len(secs),
+        "first": int(secs.min()) if len(secs) else None,
+        "last": int(secs.max()) if len(secs) else None,
+        "user_id_min": int(users.min()) if len(users) else None,
+        "user_id_max": int(users.max()) if len(users) else None,
+        "by_month": {m["values"]: m["counts"] for m in months},
+        "recording_mbids": set(pc.unique(t["recording_mbid"].drop_null()).to_pylist()),
+    }
+    for d in windows:
+        keep = secs > ref - d * 86400
+        out[f"listens_last_{d}d"] = int(keep.sum())
+        out[f"users_last_{d}d"] = set(np.unique(users[keep]).tolist())
+    return out
+
+
 class _Links(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
