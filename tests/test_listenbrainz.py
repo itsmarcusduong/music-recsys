@@ -212,3 +212,15 @@ def test_tar_tail_from_the_middle():
     )
     assert names and names == [f"x/{i}.parquet" for i in range(5 - len(names), 5)]
     assert tar_header_offset(b"\0" * 2048) is None
+
+
+def test_dump_timestamp_field():
+    s = ListenStats()
+    s.add(
+        {
+            "user_id": 1,
+            "timestamp": 1443521965,
+            "track_metadata": {"track_name": "a", "artist_name": "b"},
+        }
+    )
+    assert s.summary()["listens"] == 1 and s.summary()["first_listen"] == 1443521965

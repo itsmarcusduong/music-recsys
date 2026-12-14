@@ -95,7 +95,7 @@ class ListenStats:
 
     def add(self, listen: dict) -> None:
         meta = listen.get("track_metadata")
-        t = to_unix(listen.get("listened_at"))
+        t = to_unix(listen.get("listened_at", listen.get("timestamp")))
         if not isinstance(meta, dict) or t is None:
             self.bad += 1
             return
