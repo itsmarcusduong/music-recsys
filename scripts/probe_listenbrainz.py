@@ -1,12 +1,14 @@
 """M7 feasibility probe (issue #33): what do ListenBrainz dumps contain, and what fits the runner?
 
-Reads three things from https://data.metabrainz.org/pub/musicbrainz/listenbrainz/ :
-the latest sample dump (whole), the latest incremental listens dump (whole, about one day), and the
-head of the latest full spark dump (streamed up to a byte and time budget, never stored whole).
-Records fields, users, time span, the share of listens with a MusicBrainz id or a Spotify link,
-duplicates, licence files, peak memory and disk. Trains nothing and computes no quality metric.
+Reads from https://data.metabrainz.org/pub/musicbrainz/listenbrainz/ : the member list of the
+latest sample dump; the newest non-empty incremental listens dump (about one day); the head of the
+latest full spark dump (Parquet; time profile per file); and the head of the latest full listens
+dump (JSON; Spotify links, services, clients). Heads are streamed up to a byte and time budget
+and never stored whole. Records fields, users, time span, the share of listens with a
+MusicBrainz id or a Spotify link, duplicates, licence files, peak memory and disk. Trains nothing
+and computes no quality metric.
 
-    python scripts/probe_listenbrainz.py [--out results/m7_data_probe.json] [--spark-gb 6]
+    python scripts/probe_listenbrainz.py [--out results/m7_data_probe.json]
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import resource
 import shutil
 import subprocess
@@ -22,6 +25,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,6 +36,7 @@ from music_recsys.listenbrainz import (
     head_text,
     index_links,
     iter_json_lines,
+    listen_time_profile,
     parquet_file_stats,
     stream_members,
 )
@@ -80,8 +85,10 @@ def iso(t: int | None) -> str | None:
     return datetime.fromtimestamp(t, timezone.utc).isoformat() if t is not None else None
 
 
-def read_listens_archive(url: str) -> dict:
-    """Stream a .tar.zst of JSON-lines listen files to the end."""
+def read_listens_archive(
+    url: str, max_bytes: int | None = None, max_seconds: float | None = None
+) -> dict:
+    """Stream a .tar.zst of JSON-lines listen files, to the end or up to a budget."""
     stats = ListenStats()
     members: list[dict] = []
     texts: dict[str, str] = {}
@@ -96,8 +103,10 @@ def read_listens_archive(url: str) -> dict:
 
     t0 = time.monotonic()
     with open_stream(url) as r:
-        read = stream_members(r, on_member, zstd=True)
+        read = stream_members(r, on_member, max_bytes=max_bytes, max_seconds=max_seconds, zstd=True)
     out = {"url": url, **read, "seconds": round(time.monotonic() - t0, 1)}
+    if len(members) <= 100:
+        out["members"] = members
     s = stats.summary()
     s["first_listen"], s["last_listen"] = iso(s["first_listen"]), iso(s["last_listen"])
     out.update(
@@ -109,11 +118,28 @@ def read_listens_archive(url: str) -> dict:
     return out
 
 
+def dump_time(url: str) -> int:
+    m = re.search(r"-(\d{8})-(\d{6})-full", url)
+    if not m:
+        raise RuntimeError(f"no dump date in {url}")
+    return int(
+        datetime.strptime("".join(m.groups()), "%Y%m%d%H%M%S")
+        .replace(tzinfo=timezone.utc)
+        .timestamp()
+    )
+
+
 def read_spark_head(url: str, max_bytes: int, max_seconds: float) -> dict:
     """Stream the first Parquet files of a spark dump; each is summarised then deleted."""
+    ref = dump_time(url)
     tmp = Path(tempfile.mkdtemp(prefix="lb-spark-"))
     files: list[dict] = []
     texts: dict[str, str] = {}
+    months: Counter = Counter()
+    users: set = set()
+    mbids: set = set()
+    windows = {d: {"listens": 0, "users": set()} for d in (30, 60, 365)}
+    span = {"first": None, "last": None}
 
     def on_member(m, f) -> None:
         if m.name.endswith(".parquet"):
@@ -122,34 +148,98 @@ def read_spark_head(url: str, max_bytes: int, max_seconds: float) -> dict:
                 shutil.copyfileobj(f, out, length=8 << 20)
             free = shutil.disk_usage(tmp).free
             stats = parquet_file_stats(str(path))
+            prof = listen_time_profile(str(path), ref)
             path.unlink()
+            months.update(prof["by_month"])
+            mbids.update(prof["recording_mbids"])
+            users.update(prof["users_last_365d"])
+            for d, w in windows.items():
+                w["listens"] += prof[f"listens_last_{d}d"]
+                w["users"] |= prof[f"users_last_{d}d"]
+            for k, pick in (("first", min), ("last", max)):
+                if prof[k] is not None:
+                    span[k] = prof[k] if span[k] is None else pick(span[k], prof[k])
             files.append(
-                {"name": m.name, "bytes": m.size, "disk_free_gb": round(free / 2**30, 1), **stats}
+                {
+                    "name": m.name,
+                    "bytes": m.size,
+                    "rows": stats["rows"],
+                    "users": stats.get("users"),
+                    "user_id_min": prof["user_id_min"],
+                    "user_id_max": prof["user_id_max"],
+                    "first": iso(prof["first"]),
+                    "last": iso(prof["last"]),
+                    "disk_free_gb": round(free / 2**30, 1),
+                }
             )
-            log(f"spark {m.name}: {m.size / 2**30:.2f} GiB, {stats['rows']:,} rows")
+            if len(files) == 1:
+                schema.update(stats["schema"])
+            for c, v in stats["non_null_share"].items():
+                non_null.setdefault(c, []).append((stats["rows"], v))
+            log(f"spark {m.name}: {m.size / 2**20:.0f} MiB, {stats['rows']:,} rows")
         elif m.size < 200_000:
             texts[m.name] = head_text(f)
 
+    schema: dict = {}
+    non_null: dict = {}
     t0 = time.monotonic()
     with open_stream(url) as r:
         read = stream_members(r, on_member, max_bytes=max_bytes, max_seconds=max_seconds)
     secs = time.monotonic() - t0
     shutil.rmtree(tmp, ignore_errors=True)
+    rows = sum(f["rows"] for f in files)
     return {
         "url": url,
+        "dump_time": iso(ref),
         **read,
         "seconds": round(secs, 1),
         "mb_per_second": round(read["bytes_read"] / 2**20 / secs, 1) if secs else None,
+        "totals": {
+            "parquet_files": len(files),
+            "listens": rows,
+            "users_with_listens_in_last_365d": len(users),
+            "distinct_recording_mbids": len(mbids),
+            "first_listen": iso(span["first"]),
+            "last_listen": iso(span["last"]),
+            **{f"listens_last_{d}d": w["listens"] for d, w in windows.items()},
+            **{f"users_last_{d}d": len(w["users"]) for d, w in windows.items()},
+            "non_null_share": {
+                c: round(sum(n * v for n, v in xs) / rows, 4) if rows else 0.0
+                for c, xs in non_null.items()
+            },
+        },
+        "listens_by_month": dict(sorted(months.items())),
+        "schema": schema,
         "parquet_files": files,
         "texts": texts,
     }
 
 
+def newest_incremental_with_listens(max_dirs: int = 6) -> dict:
+    """Try the newest incremental directories until one listens dump holds listens."""
+    dirs = sorted(d for d in index_links(get_text(BASE_URL + "incremental/")) if d.endswith("/"))
+    tried = []
+    for d in reversed(dirs[-max_dirs:]):
+        url = BASE_URL + "incremental/" + d
+        files = index_links(get_text(url))
+        tried.append({"dir": d, "files": files})
+        listens = [f for f in files if "listens-dump" in f and f.endswith(".tar.zst")]
+        if not listens:
+            continue
+        out = read_listens_archive(url + listens[0])
+        if out["stats"]["listens"] > 0:
+            out["tried"] = tried
+            return out
+    return {"tried": tried, "stats": None}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/m7_data_probe.json")
-    ap.add_argument("--spark-gb", type=float, default=6.0)
-    ap.add_argument("--spark-minutes", type=float, default=20.0)
+    ap.add_argument("--spark-gb", type=float, default=3.0)
+    ap.add_argument("--spark-minutes", type=float, default=12.0)
+    ap.add_argument("--listens-gb", type=float, default=8.0, help="decompressed JSON budget")
+    ap.add_argument("--listens-minutes", type=float, default=12.0)
     args = ap.parse_args(argv)
 
     started = datetime.now(timezone.utc)
@@ -167,19 +257,21 @@ def main(argv: list[str] | None = None) -> int:
         },
         "errors": {},
     }
+    full = latest_dir(BASE_URL + "fullexport/", "full")
     steps = {
-        "sample": lambda: read_listens_archive(
+        "sample_members": lambda: read_listens_archive(
             pick_file(latest_dir(BASE_URL + "sample/", "sample"), "sample-dump", ".tar.zst")
         ),
-        "incremental": lambda: read_listens_archive(
-            pick_file(
-                latest_dir(BASE_URL + "incremental/", "incremental"), "listens-dump", ".tar.zst"
-            )
-        ),
+        "incremental": newest_incremental_with_listens,
         "spark_head": lambda: read_spark_head(
-            pick_file(latest_dir(BASE_URL + "fullexport/", "full"), "spark-dump", ".tar"),
+            pick_file(full, "spark-dump", ".tar"),
             int(args.spark_gb * 2**30),
             args.spark_minutes * 60,
+        ),
+        "listens_head": lambda: read_listens_archive(
+            pick_file(full, "listens-dump", ".tar.zst"),
+            int(args.listens_gb * 2**30),
+            args.listens_minutes * 60,
         ),
     }
     for name, step in steps.items():
