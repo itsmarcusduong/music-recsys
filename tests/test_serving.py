@@ -43,8 +43,10 @@ def setup():
 def test_service_lists_equal_the_offline_model(setup):
     """Same lists as the evaluated model, except the order of scores tied within float32 precision.
 
-    Offline scores are float32 sparse products, so exactly tied items can differ by about 1e-7 and
-    swap; the service sums in float64 and keeps the popularity tie-break.
+    Offline scores are float32 sparse products whose rounding depends on the BLAS kernel of the
+    machine, so exactly tied items can differ by about 1e-7 and swap at any rank, the top 10
+    included (#32); the service sums in float64 and keeps the popularity tie-break. Any other
+    difference fails: a different item at a rank must have an offline score within 1e-5.
     """
     uid, item, ts, phase, art = setup
     score = run4.candidate("K50-30d", phase, uid, item, ts, BOUNDS["train_end"])
@@ -52,13 +54,13 @@ def test_service_lists_equal_the_offline_model(setup):
     offline_scores = score(rows)
     offline = phase.catalog[models.rank(offline_scores, phase.train, k=100)]
     col = {int(i): c for c, i in enumerate(phase.catalog)}
-    empty = swaps = 0
+    empty = swaps = compared = 0
     for r, u in enumerate(phase.users.tolist()):
         served, fallback = art.recommend_user(u, k=100)
         got = [i for i, _ in served]
-        assert got[:10] == offline[r][:10].tolist(), f"top 10 of user {u}"
         assert len(got) == len(offline[r])
         for a, b in zip(got, offline[r].tolist(), strict=True):
+            compared += 1
             if a != b:
                 swaps += 1
                 gap = abs(offline_scores[r][col[a]] - offline_scores[r][col[b]])
@@ -66,6 +68,7 @@ def test_service_lists_equal_the_offline_model(setup):
         empty += fallback
     assert empty > 0  # the empty-profile path is exercised
     assert swaps > 0  # float32 ties do occur, so the tolerance is needed and tested
+    assert swaps < 0.05 * compared, f"{swaps} of {compared} ranks differ: more than ties"
 
 
 def test_save_load_round_trip(setup, tmp_path):
