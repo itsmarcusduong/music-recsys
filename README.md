@@ -87,6 +87,10 @@ are withdrawn. Real data starts in M3.
 
 From M3: [Yambda-50M](https://huggingface.co/datasets/yandex/yambda), real timestamped listening
 events from 10,000 anonymised users ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
+Second dataset (M7, in progress): the most recent 75 days of the
+[ListenBrainz](https://listenbrainz.org) dumps (CC0, named tracks), to replicate the M3/M4 result
+on other listeners ([ADR-0006](docs/decisions/ADR-0006-second-dataset-listenbrainz.md)); Yambda stays
+the primary evaluation.
 
 ## Plan
 
@@ -95,12 +99,13 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 ## Quick start
 
 ```bash
-pip install -e ".[dev,legacy,yambda,serve]"
+pip install -e ".[dev,legacy,yambda,serve,listenbrainz]"
 ruff check . && ruff format --check . && pytest
 ```
 
 Extras: `.[serve]` is the HTTP service only (numpy, FastAPI); `.[yambda]` reads Yambda and runs
-the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2). Experiments are run by the
+the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2); `.[listenbrainz]` reads
+ListenBrainz dumps for the second dataset (M7, in progress). Experiments are run by the
 `eval` workflow (Actions > eval > Run workflow, choose a job), which downloads the data at a pinned
 revision and commits the results file; nothing is computed by hand.
 

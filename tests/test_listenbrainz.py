@@ -1,0 +1,226 @@
+import io
+import json
+import tarfile
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+import zstandard
+
+from music_recsys.listenbrainz import (
+    ListenStats,
+    add_all,
+    index_links,
+    iter_json_lines,
+    listen_spotify_id,
+    parquet_file_stats,
+    spotify_track_id,
+    stream_members,
+)
+
+SID = "5fEjp2F0Sqr9fMuLSaDqz0"
+
+
+def listen(user, t, track="a", artist="x", **info):
+    return {
+        "user_id": user,
+        "listened_at": t,
+        "track_metadata": {"track_name": track, "artist_name": artist, "additional_info": info},
+    }
+
+
+def test_spotify_track_id_forms():
+    assert spotify_track_id(f"https://open.spotify.com/track/{SID}") == SID
+    assert spotify_track_id(f"https://open.spotify.com/intl-fr/track/{SID}?si=x") == SID
+    assert spotify_track_id(f"spotify:track:{SID}") == SID
+    assert spotify_track_id(f"https://open.spotify.com/album/{SID}") is None
+    assert spotify_track_id("https://www.youtube.com/watch?v=JKFBiaoFHoY") is None
+    assert spotify_track_id(None) is None
+    assert (
+        listen_spotify_id(listen(1, 1, origin_url=f"https://open.spotify.com/track/{SID}")) == SID
+    )
+
+
+def test_listen_stats_hand_values():
+    s = ListenStats()
+    add_all(
+        s,
+        [
+            listen(
+                1,
+                100,
+                spotify_id=f"https://open.spotify.com/track/{SID}",
+                music_service="spotify.com",
+            ),
+            listen(
+                1,
+                100,
+                spotify_id=f"https://open.spotify.com/track/{SID}",
+                music_service="spotify.com",
+            ),
+            listen(2, 400, recording_mbid="m-1", submission_client="Pano Scrobbler"),
+            listen(3, 86500, track="", artist="y"),
+            {"listened_at": 5},  # no track_metadata
+        ],
+    )
+    out = s.summary()
+    assert out["listens"] == 4 and out["malformed"] == 1
+    assert out["users"] == 3
+    assert out["first_listen"] == 100 and out["last_listen"] == 86500
+    assert out["span_days"] == round(86400 / 86400, 1)
+    assert out["share_with_spotify_track"] == 0.5
+    assert out["distinct_spotify_tracks"] == 1
+    assert out["share_with_recording_mbid"] == 0.25
+    assert out["share_with_track_and_artist_name"] == 0.75
+    assert out["exact_duplicates"] == 1
+    assert out["top_music_service"]["spotify.com"] == 2
+
+
+def test_mbid_mapping_counts():
+    x = listen(1, 1)
+    x["track_metadata"]["mbid_mapping"] = {"recording_mbid": "m"}
+    s = ListenStats()
+    s.add(x)
+    assert s.summary()["share_with_recording_mbid"] == 1.0
+
+
+def test_index_links():
+    html = (
+        '<a href="../">../</a><a href="?C=N">sort</a>'
+        '<a href="listenbrainz-dump-1-full/">d</a><a href="x.tar.zst">x</a>'
+        '<a href="https://example.org">e</a>'
+    )
+    assert index_links(html) == ["listenbrainz-dump-1-full/", "x.tar.zst"]
+
+
+def _tar(files: dict[str, bytes], zstd: bool) -> io.BytesIO:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    raw = buf.getvalue()
+    if zstd:
+        raw = zstandard.ZstdCompressor().compress(raw)
+    return io.BytesIO(raw)
+
+
+@pytest.mark.parametrize("zstd", [False, True])
+def test_stream_members_reads_all_and_stops_on_budget(zstd):
+    lines = b"\n".join(json.dumps(listen(i, i)).encode() for i in range(3))
+    files = {"d/COPYING": b"CC0", "d/0.listens": lines, "d/1.listens": lines, "d/2.listens": lines}
+    seen = []
+    read = stream_members(
+        _tar(files, zstd), lambda m, f: seen.append((m.name, f.read())), zstd=zstd
+    )
+    assert read == {
+        "members_read": 4,
+        "bytes_read": sum(map(len, files.values())),
+        "stopped_by": None,
+    }
+    assert [
+        len(list(iter_json_lines(io.BytesIO(d)))) for n, d in seen if n.endswith("listens")
+    ] == [3, 3, 3]
+
+    seen.clear()
+    budget = len(b"CC0") + len(lines)
+    read = stream_members(
+        _tar(files, zstd), lambda m, f: seen.append(m.name), max_bytes=budget, zstd=zstd
+    )
+    assert read["stopped_by"] == "bytes" and seen == ["d/COPYING", "d/0.listens"]
+
+
+def test_parquet_file_stats(tmp_path):
+    t = pa.table(
+        {
+            "user_id": [1, 1, 2, 3],
+            "listened_at": pa.array([10, 20, 5, 40], type=pa.int64()),
+            "recording_mbid": ["a", None, None, "b"],
+        }
+    )
+    path = tmp_path / "x.parquet"
+    pq.write_table(t, path, row_group_size=2, compression="zstd")
+    out = parquet_file_stats(str(path))
+    assert out["rows"] == 4 and out["row_groups"] == 2 and out["users"] == 3
+    assert out["non_null_share"]["recording_mbid"] == 0.5
+    assert (out["first"], out["last"]) == ("5", "40")
+
+
+def test_listen_time_profile(tmp_path):
+    from datetime import datetime, timezone
+
+    from music_recsys.listenbrainz import listen_time_profile
+
+    day = 86400
+    ref = int(datetime(2026, 11, 15, tzinfo=timezone.utc).timestamp())
+    secs = [ref - 1 * day, ref - 40 * day, ref - 400 * day, ref - 2 * day]
+    t = pa.table(
+        {
+            "listened_at": pa.array([s * 1_000_000_000 for s in secs], type=pa.timestamp("ns")),
+            "user_id": [7, 7, 9, 11],
+            "recording_mbid": ["a", "a", None, "b"],
+        }
+    )
+    path = tmp_path / "t.parquet"
+    pq.write_table(t, path)
+    out = listen_time_profile(str(path), ref)
+    assert out["rows"] == 4 and (out["user_id_min"], out["user_id_max"]) == (7, 11)
+    assert out["first"] == ref - 400 * day and out["last"] == ref - day
+    assert out["listens_last_30d"] == 2 and out["users_last_30d"] == {7, 11}
+    assert out["listens_last_60d"] == 3 and out["users_last_365d"] == {7, 11}
+    assert out["by_month"] == {"2026-11": 2, "2026-10": 1, "2025-10": 1}
+    assert out["recording_mbids"] == {"a", "b"}
+
+
+def test_to_unix_and_shape():
+    from music_recsys.listenbrainz import json_shape, to_unix
+
+    assert to_unix(1443521965) == 1443521965
+    assert to_unix("2015-09-29T10:19:25Z") == 1443521965
+    assert to_unix("2015-09-29T10:19:25") == 1443521965
+    assert to_unix("not a date") is None and to_unix(True) is None
+    s = ListenStats()
+    s.add(
+        {
+            "user_id": 1,
+            "listened_at": "2015-09-29T10:19:25+00:00",
+            "track_metadata": {"track_name": "a"},
+        }
+    )
+    assert s.summary()["listens"] == 1
+    assert json_shape({"a": 1, "b": {"c": "x"}, "d": [{"e": 1.0}], "f": None}) == {
+        "a": "int",
+        "b": {"c": "str"},
+        "d": [{"e": "float"}],
+        "f": "NoneType",
+    }
+
+
+def test_tar_tail_from_the_middle():
+    from music_recsys.listenbrainz import Chain, tar_header_offset
+
+    files = {f"x/{i}.parquet": bytes([i]) * (700 + i) for i in range(5)}
+    raw = _tar(files, zstd=False).getvalue()
+    start = (len(raw) // 2) // 512 * 512  # an arbitrary aligned point inside the archive
+    chunk = raw[start : start + 4096]
+    off = tar_header_offset(chunk)
+    assert off is not None
+    names = []
+    stream_members(
+        Chain(chunk[off:], io.BytesIO(raw[start + len(chunk) :])), lambda m, f: names.append(m.name)
+    )
+    assert names and names == [f"x/{i}.parquet" for i in range(5 - len(names), 5)]
+    assert tar_header_offset(b"\0" * 2048) is None
+
+
+def test_dump_timestamp_field():
+    s = ListenStats()
+    s.add(
+        {
+            "user_id": 1,
+            "timestamp": 1443521965,
+            "track_metadata": {"track_name": "a", "artist_name": "b"},
+        }
+    )
+    assert s.summary()["listens"] == 1 and s.summary()["first_listen"] == 1443521965

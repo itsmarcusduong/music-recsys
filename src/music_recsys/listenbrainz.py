@@ -1,0 +1,327 @@
+"""Reading ListenBrainz dumps (M7, issue #33): listens, Spotify links, streamed archives.
+
+Dumps: https://data.metabrainz.org/pub/musicbrainz/listenbrainz/ . A listen is one JSON document
+(listens dump) or one Parquet row (spark dump). Nothing here downloads; callers pass file objects.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import tarfile
+import time
+from collections import Counter
+from collections.abc import Callable, Iterable, Iterator
+from html.parser import HTMLParser
+from typing import IO, Any
+
+BASE_URL = "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/"
+_SPOTIFY_TRACK = re.compile(
+    r"(?:open\.spotify\.com/(?:intl-[a-z]+/)?track/|spotify:track:)([A-Za-z0-9]{22})"
+)
+
+
+def spotify_track_id(value: Any) -> str | None:
+    """The 22-character Spotify track id in a URL or URI, else None."""
+    if not isinstance(value, str):
+        return None
+    m = _SPOTIFY_TRACK.search(value)
+    return m.group(1) if m else None
+
+
+def listen_spotify_id(listen: dict) -> str | None:
+    """Spotify track id of a listen, from ``spotify_id`` or a Spotify ``origin_url``."""
+    info = (listen.get("track_metadata") or {}).get("additional_info") or {}
+    return spotify_track_id(info.get("spotify_id")) or spotify_track_id(info.get("origin_url"))
+
+
+def listen_recording_mbid(listen: dict) -> str | None:
+    meta = listen.get("track_metadata") or {}
+    mapping = meta.get("mbid_mapping") or {}
+    info = meta.get("additional_info") or {}
+    return mapping.get("recording_mbid") or info.get("recording_mbid") or None
+
+
+def to_unix(value: Any) -> int | None:
+    """Unix seconds from an int/float or an ISO 8601 string; None otherwise."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, str):
+        from datetime import datetime, timezone
+
+        try:
+            d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp())
+    return None
+
+
+def json_shape(value: Any, depth: int = 4) -> Any:
+    """Keys and value types of a JSON document, values removed (to record a format, not data)."""
+    if isinstance(value, dict):
+        if depth == 0:
+            return "object"
+        return {k: json_shape(v, depth - 1) for k, v in value.items()}
+    if isinstance(value, list):
+        return [json_shape(value[0], depth - 1)] if value else []
+    return type(value).__name__
+
+
+def listen_user(listen: dict) -> Any:
+    return listen.get("user_id", listen.get("user_name"))
+
+
+class ListenStats:
+    """Streaming summary of listens: counts, users, time span, identifiers, duplicates."""
+
+    def __init__(self, top: int = 10) -> None:
+        self.top = top
+        self.n = 0
+        self.users: set = set()
+        self.t_min: int | None = None
+        self.t_max: int | None = None
+        self.with_mbid = 0
+        self.with_spotify = 0
+        self.with_name = 0
+        self.spotify_tracks: set[str] = set()
+        self.services: Counter = Counter()
+        self.clients: Counter = Counter()
+        self.keys: set = set()
+        self.duplicates = 0
+        self.bad = 0
+
+    def add(self, listen: dict) -> None:
+        meta = listen.get("track_metadata")
+        t = to_unix(listen.get("listened_at", listen.get("timestamp")))
+        if not isinstance(meta, dict) or t is None:
+            self.bad += 1
+            return
+        t = int(t)
+        self.n += 1
+        user = listen_user(listen)
+        self.users.add(user)
+        self.t_min = t if self.t_min is None else min(self.t_min, t)
+        self.t_max = t if self.t_max is None else max(self.t_max, t)
+        if meta.get("track_name") and meta.get("artist_name"):
+            self.with_name += 1
+        if listen_recording_mbid(listen):
+            self.with_mbid += 1
+        sid = listen_spotify_id(listen)
+        if sid:
+            self.with_spotify += 1
+            self.spotify_tracks.add(sid)
+        info = meta.get("additional_info") or {}
+        self.services[str(info.get("music_service") or "(none)")] += 1
+        self.clients[str(info.get("submission_client") or "(none)")] += 1
+        key = hash((user, t, meta.get("track_name"), meta.get("artist_name")))
+        if key in self.keys:
+            self.duplicates += 1
+        else:
+            self.keys.add(key)
+
+    def summary(self) -> dict:
+        share = (lambda k: round(k / self.n, 4)) if self.n else (lambda k: 0.0)
+        return {
+            "listens": self.n,
+            "malformed": self.bad,
+            "users": len(self.users),
+            "first_listen": self.t_min,
+            "last_listen": self.t_max,
+            "span_days": round((self.t_max - self.t_min) / 86400, 1) if self.n else 0.0,
+            "share_with_track_and_artist_name": share(self.with_name),
+            "share_with_recording_mbid": share(self.with_mbid),
+            "share_with_spotify_track": share(self.with_spotify),
+            "distinct_spotify_tracks": len(self.spotify_tracks),
+            "exact_duplicates": self.duplicates,
+            "top_music_service": dict(self.services.most_common(self.top)),
+            "top_submission_client": dict(self.clients.most_common(self.top)),
+        }
+
+
+def parquet_file_stats(path: str) -> dict:
+    """Rows, schema, non-null share, users and time span of one Parquet file.
+
+    Uses the file metadata (row-group statistics) and reads only the user column, so a file larger
+    than memory can be summarised.
+    """
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    pf = pq.ParquetFile(path)
+    md = pf.metadata
+    names = pf.schema_arrow.names
+    nulls = dict.fromkeys(names, 0)
+    lo: dict[str, Any] = {}
+    hi: dict[str, Any] = {}
+    for g in range(md.num_row_groups):
+        rg = md.row_group(g)
+        for j in range(rg.num_columns):
+            col = rg.column(j)
+            name = col.path_in_schema.split(".")[0]
+            st = col.statistics
+            if st is None or name not in nulls:
+                continue
+            nulls[name] += st.null_count or 0
+            if st.has_min_max:
+                lo[name] = st.min if name not in lo else min(lo[name], st.min)
+                hi[name] = st.max if name not in hi else max(hi[name], st.max)
+    rows = md.num_rows
+    out: dict[str, Any] = {
+        "rows": rows,
+        "row_groups": md.num_row_groups,
+        "schema": {f.name: str(f.type) for f in pf.schema_arrow},
+        "non_null_share": {c: round(1 - nulls[c] / rows, 4) if rows else 0.0 for c in names},
+    }
+    user_col = next((c for c in ("user_id", "user_name") if c in names), None)
+    if user_col:
+        out["users"] = len(pc.unique(pq.read_table(path, columns=[user_col])[user_col]))
+    time_col = next((c for c in names if "listened_at" in c), None)
+    if time_col and time_col in lo:
+        out["time_column"] = time_col
+        out["first"] = str(lo[time_col])
+        out["last"] = str(hi[time_col])
+    return out
+
+
+def listen_time_profile(path: str, ref: int, windows: tuple[int, ...] = (30, 60, 365)) -> dict:
+    """Time profile of a spark-dump Parquet file relative to ``ref`` (unix seconds).
+
+    Listens per calendar month, listens and users in the last ``d`` days before ``ref``, the
+    range of user ids and the distinct recording MBIDs. Reads three columns only.
+    """
+    import numpy as np
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    t = pq.read_table(path, columns=["listened_at", "user_id", "recording_mbid"])
+    secs = t["listened_at"].cast("int64").to_numpy() // 1_000_000_000
+    users = t["user_id"].to_numpy()
+    months = pc.value_counts(pc.strftime(t["listened_at"], format="%Y-%m")).to_pylist()
+    out: dict[str, Any] = {
+        "rows": len(secs),
+        "first": int(secs.min()) if len(secs) else None,
+        "last": int(secs.max()) if len(secs) else None,
+        "user_id_min": int(users.min()) if len(users) else None,
+        "user_id_max": int(users.max()) if len(users) else None,
+        "by_month": {m["values"]: m["counts"] for m in months},
+        "recording_mbids": set(pc.unique(t["recording_mbid"].drop_null()).to_pylist()),
+    }
+    for d in windows:
+        keep = secs > ref - d * 86400
+        out[f"listens_last_{d}d"] = int(keep.sum())
+        out[f"users_last_{d}d"] = set(np.unique(users[keep]).tolist())
+    return out
+
+
+class _Links(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href and not href.startswith(("?", "/", "../", "http")):
+                self.links.append(href)
+
+
+def index_links(html: str) -> list[str]:
+    """Entries of an Apache/nginx directory index, in page order."""
+    p = _Links()
+    p.feed(html)
+    return p.links
+
+
+def tar_header_offset(buf: bytes) -> int | None:
+    """Offset of the first valid ustar header in ``buf`` (scanned at 512-byte steps)."""
+    for off in range(0, len(buf) - 511, 512):
+        block = buf[off : off + 512]
+        if block[257:262] != b"ustar":
+            continue
+        try:
+            stored = int(block[148:156].split(b"\0")[0].strip() or b"-1", 8)
+        except ValueError:
+            continue
+        if stored == sum(block[:148]) + 8 * 32 + sum(block[156:]):
+            return off
+    return None
+
+
+class Chain(io.RawIOBase):
+    """A read-only stream: ``head`` bytes, then the rest of ``tail``."""
+
+    def __init__(self, head: bytes, tail: IO[bytes]) -> None:
+        self.head = io.BytesIO(head)
+        self.tail = tail
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, b) -> int:
+        n = self.head.readinto(b)
+        if n:
+            return n
+        data = self.tail.read(len(b))
+        b[: len(data)] = data
+        return len(data)
+
+
+def stream_members(
+    fileobj: IO[bytes],
+    on_member: Callable[[tarfile.TarInfo, IO[bytes]], None],
+    max_bytes: int | None = None,
+    max_seconds: float | None = None,
+    zstd: bool = False,
+) -> dict:
+    """Read a tar (optionally zstd-compressed) sequentially and call ``on_member`` per file.
+
+    Stops before a member whose start would exceed ``max_bytes`` of archive content, or once
+    ``max_seconds`` have passed; the rest of the stream is never read. Returns what was read.
+    """
+    if zstd:
+        import zstandard
+
+        fileobj = zstandard.ZstdDecompressor().stream_reader(fileobj, read_across_frames=True)
+    start = time.monotonic()
+    seen = 0
+    files = 0
+    stopped = None
+    with tarfile.open(fileobj=fileobj, mode="r|") as tar:
+        for m in tar:
+            if max_seconds is not None and time.monotonic() - start > max_seconds:
+                stopped = "time"
+                break
+            if max_bytes is not None and seen + m.size > max_bytes and files > 0:
+                stopped = "bytes"
+                break
+            if m.isfile():
+                f = tar.extractfile(m)
+                if f is not None:
+                    on_member(m, f)
+                files += 1
+            seen += m.size
+    return {"members_read": files, "bytes_read": seen, "stopped_by": stopped}
+
+
+def iter_json_lines(f: IO[bytes]) -> Iterator[dict]:
+    import json
+
+    for line in f:
+        line = line.strip()
+        if line:
+            try:
+                yield json.loads(line)
+            except ValueError:
+                yield {}
+
+
+def head_text(f: IO[bytes], limit: int = 2000) -> str:
+    return f.read(limit).decode("utf-8", errors="replace")
+
+
+def add_all(stats: ListenStats, listens: Iterable[dict]) -> None:
+    for x in listens:
+        stats.add(x)
