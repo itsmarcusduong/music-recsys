@@ -1,0 +1,800 @@
+{
+  "milestone": "M7",
+  "earlier_runs": {
+    "49389323884": "sample dump is metadata only; spark head = oldest months (2002-2007)",
+    "49393096937": "listens JSON not parsed (field format); spark dump ordered by month",
+    "49395209779": "JSON time field is 'timestamp'; tail member longer than 32 MiB"
+  },
+  "issue": 33,
+  "purpose": "feasibility probe, no model and no quality metric",
+  "accessed": "2026-12-14T21:34:40.104320+00:00",
+  "base_url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/",
+  "git_commit": "c61040ae9b1c088894568739edcbc069d65e1578",
+  "env": {
+    "python": "3.12.16",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "cpus": 4
+  },
+  "errors": {},
+  "incremental": {
+    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/incremental/listenbrainz-dump-2847-20261214-000002-incremental/listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst",
+    "members_read": 5,
+    "bytes_read": 5291514177,
+    "stopped_by": null,
+    "seconds": 96.1,
+    "members": [
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/SCHEMA_SEQUENCE",
+        "bytes": 1
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/START_TIMESTAMP",
+        "bytes": 32
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/END_TIMESTAMP",
+        "bytes": 32
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/COPYING",
+        "bytes": 6390
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/listens/0.listens",
+        "bytes": 5291507722
+      }
+    ],
+    "stats": {
+      "listens": 10921610,
+      "malformed": 0,
+      "users": 33515,
+      "first_listen": "2005-02-13T20:38:29+00:00",
+      "last_listen": "2026-12-14T00:55:31+00:00",
+      "span_days": 7973.2,
+      "share_with_track_and_artist_name": 1.0,
+      "share_with_recording_mbid": 0.02,
+      "share_with_spotify_track": 0.1667,
+      "distinct_spotify_tracks": 345794,
+      "exact_duplicates": 80170,
+      "top_music_service": {
+        "(none)": 8962482,
+        "spotify.com": 1678806,
+        "music.apple.com": 213730,
+        "music.youtube.com": 55816,
+        "tidal.com": 2790,
+        "youtube.com": 2046,
+        "navidrome": 1973,
+        "deezer.com": 1023,
+        "di.fm": 536,
+        "qobuz.com": 481
+      },
+      "top_submission_client": {
+        "ListenBrainz lastfm importer v2": 7514794,
+        "Spotify Extended Streaming History Importer": 1253974,
+        "listenbrainz": 418691,
+        "(none)": 329661,
+        "navidrome": 206184,
+        "ListenBrainz Archive Importer": 193662,
+        "Selimuli Listening Charts Full Archive": 142451,
+        "Pano Scrobbler": 121326,
+        "Xplorio Apple-Import": 113211,
+        "apple-music-import": 97575
+      }
+    },
+    "files": 5,
+    "largest_files": [
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/listens/0.listens",
+        "bytes": 5291507722
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/COPYING",
+        "bytes": 6390
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/START_TIMESTAMP",
+        "bytes": 32
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/END_TIMESTAMP",
+        "bytes": 32
+      },
+      {
+        "name": "listenbrainz-listens-dump-2847-20261214-000002-incremental/SCHEMA_SEQUENCE",
+        "bytes": 1
+      }
+    ],
+    "texts": {
+      "listenbrainz-listens-dump-2847-20261214-000002-incremental/SCHEMA_SEQUENCE": "1",
+      "listenbrainz-listens-dump-2847-20261214-000002-incremental/START_TIMESTAMP": "2026-12-13 00:00:03.012519+00:00",
+      "listenbrainz-listens-dump-2847-20261214-000002-incremental/END_TIMESTAMP": "2026-12-14 00:00:02.959004+00:00",
+      "listenbrainz-listens-dump-2847-20261214-000002-incremental/COPYING": "Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nStatement of Purpose\n\nThe laws of most jurisdictions throughout the world automatically confer\nexclusive Copyright and Related Rights (defined below) upon the creator\nand subsequent owner(s) (each and all, an \"owner\") of an original work\nof authorship and/or a database (each, a \"Work\").\n\nCertain owners wish to permanently relinquish those rights to a Work\nfor the purpose of contributing to a commons of creative, cultural and\nscientific works (\"Commons\") that the public can reliably and without\nfear of later claims of infringement build upon, modify, incorporate in\nother works, reuse and redistribute as freely as possible in any form\nwhatsoever and for any purposes, including without limitation commercial\npurposes. These owners may contribute to the Commons to promote the\nideal of a free culture and the further production of creative, cultural\nand scientific works, or to gain reputation or greater distribution for\ntheir Work in part through the use and efforts of others.\n\nFor these and/or other purposes and motivations, and without any\nexpectation of additional consideration or compensation, the person\nassociating CC0 with a Work (the \"Affirmer\"), to the extent that he or\nshe is an owner of Copyright and Related Rights in the Work, voluntarily\nelects to apply CC0 to the Work and publicly distribute the Work under\nits terms, with knowledge of his or her Copyright and Related Rights in\nthe Work and the meaning and intended legal effect of CC0 on those rights.\n\n1. Copyright and Related Rights. A Work made available under CC0 may\nbe protected by copyright and related or neighboring rights (\"Copyright\nand Related Rights\"). Copyright and Related Rights include, but are not\nlimited to, the following:\n\nthe right to reproduce, adapt, distribute, perform, display, communicate,\nand translate a Work; moral rights retained by the original author(s)\nand/or performer(s); publicity and privacy rights pertaining to a person's\nimage or l"
+    },
+    "json_shapes": [
+      {
+        "user_id": "int",
+        "user_name": "str",
+        "timestamp": "int",
+        "track_metadata": {
+          "track_name": "str",
+          "artist_name": "str",
+          "additional_info": {
+            "duration_ms": "int",
+            "media_player": "str",
+            "submission_client": "str",
+            "submission_client_version": "str"
+          }
+        },
+        "recording_msid": "str"
+      },
+      {
+        "user_id": "int",
+        "user_name": "str",
+        "timestamp": "int",
+        "track_metadata": {
+          "track_name": "str",
+          "artist_name": "str",
+          "release_name": "str",
+          "additional_info": {
+            "duration": "int",
+            "artist_mbids": [
+              "str"
+            ],
+            "release_mbid": "str",
+            "listening_from": "str",
+            "duration_played": "int"
+          }
+        },
+        "recording_msid": "str"
+      },
+      {
+        "user_id": "int",
+        "user_name": "str",
+        "timestamp": "int",
+        "track_metadata": {
+          "track_name": "str",
+          "artist_name": "str",
+          "release_name": "str",
+          "additional_info": {
+            "duration_ms": "int",
+            "submission_client": "str",
+            "submission_client_version": "str"
+          }
+        },
+        "recording_msid": "str"
+      }
+    ],
+    "tried": [
+      {
+        "dir": "listenbrainz-dump-2848-20261214-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2848-20261214-000002-incremental.tar.sha256"
+        ]
+      },
+      {
+        "dir": "listenbrainz-dump-2847-20261214-000002-incremental/",
+        "files": [
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst",
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst.md5",
+          "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst.sha256",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar.md5",
+          "listenbrainz-spark-dump-2847-20261214-000002-incremental.tar.sha256"
+        ]
+      }
+    ]
+  },
+  "spark_tail": {
+    "url": "https://data.metabrainz.org/pub/musicbrainz/listenbrainz/fullexport/listenbrainz-dump-2789-20261115-000003-full/listenbrainz-spark-dump-2789-20261115-000003-full.tar",
+    "dump_time": "2026-11-15T00:00:03+00:00",
+    "part": "tail",
+    "archive_bytes": 262961530880,
+    "accept_ranges": "bytes",
+    "tail_start": 254376861184,
+    "bytes_skipped_to_first_header": 5264896,
+    "members_read": 49,
+    "bytes_read": 8584574824,
+    "stopped_by": null,
+    "seconds": 811.2,
+    "mb_per_second": 10.1,
+    "totals": {
+      "parquet_files": 49,
+      "listens": 105658444,
+      "users_with_listens_in_last_365d": 53645,
+      "distinct_recording_mbids": 4835411,
+      "first_listen": "2026-08-31T17:37:43+00:00",
+      "last_listen": "2026-11-15T00:00:00+00:00",
+      "listens_last_30d": 42732937,
+      "listens_last_60d": 84602379,
+      "listens_last_365d": 105658444,
+      "users_last_30d": 47182,
+      "users_last_60d": 51778,
+      "users_last_365d": 53645,
+      "non_null_share": {
+        "listened_at": 1.0,
+        "created": 1.0,
+        "user_id": 1.0,
+        "recording_msid": 1.0,
+        "artist_name": 1.0,
+        "artist_credit_id": 0.7771,
+        "release_name": 0.9621,
+        "release_mbid": 0.7825,
+        "recording_name": 1.0,
+        "recording_mbid": 0.789,
+        "artist_credit_mbids": 0.7962
+      }
+    },
+    "listens_by_month": {
+      "2026-08": 366261,
+      "2026-09": 41717480,
+      "2026-10": 43391621,
+      "2026-11": 20183082
+    },
+    "schema": {
+      "listened_at": "timestamp[ns]",
+      "created": "timestamp[ns]",
+      "user_id": "int64",
+      "recording_msid": "string",
+      "artist_name": "string",
+      "artist_credit_id": "int64",
+      "release_name": "string",
+      "release_mbid": "string",
+      "recording_name": "string",
+      "recording_mbid": "string",
+      "artist_credit_mbids": "list<element: string>"
+    },
+    "parquet_files": [
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1521.parquet",
+        "bytes": 29398577,
+        "rows": 366285,
+        "users": 14823,
+        "user_id_min": 11,
+        "user_id_max": 242296,
+        "first": "2026-08-31T17:37:43+00:00",
+        "last": "2026-09-01T00:00:00+00:00",
+        "disk_free_gb": 86.3
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1522.parquet",
+        "bytes": 176669102,
+        "rows": 2243222,
+        "users": 27632,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-01T00:00:01+00:00",
+        "last": "2026-09-02T14:59:54+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1523.parquet",
+        "bytes": 179879942,
+        "rows": 2243622,
+        "users": 27899,
+        "user_id_min": 9,
+        "user_id_max": 242178,
+        "first": "2026-09-02T14:59:55+00:00",
+        "last": "2026-09-04T05:46:44+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1524.parquet",
+        "bytes": 180859340,
+        "rows": 2250851,
+        "users": 28197,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-04T05:46:44+00:00",
+        "last": "2026-09-05T21:02:05+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1525.parquet",
+        "bytes": 176187029,
+        "rows": 2251694,
+        "users": 27650,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-05T21:02:05+00:00",
+        "last": "2026-09-07T15:05:43+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1526.parquet",
+        "bytes": 180890384,
+        "rows": 2248558,
+        "users": 28253,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-07T15:05:43+00:00",
+        "last": "2026-09-09T05:45:35+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1527.parquet",
+        "bytes": 182792564,
+        "rows": 2246970,
+        "users": 28423,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-09T05:45:35+00:00",
+        "last": "2026-09-10T18:26:41+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1528.parquet",
+        "bytes": 179334152,
+        "rows": 2250409,
+        "users": 28440,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2026-09-10T18:26:42+00:00",
+        "last": "2026-09-12T09:24:23+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1529.parquet",
+        "bytes": 179231260,
+        "rows": 2251012,
+        "users": 27879,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-12T09:24:23+00:00",
+        "last": "2026-09-14T02:56:20+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1530.parquet",
+        "bytes": 180894355,
+        "rows": 2246251,
+        "users": 28338,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-14T02:56:20+00:00",
+        "last": "2026-09-15T16:25:26+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1531.parquet",
+        "bytes": 180700534,
+        "rows": 2248374,
+        "users": 28747,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2026-09-15T16:25:26+00:00",
+        "last": "2026-09-17T07:08:21+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1532.parquet",
+        "bytes": 183805363,
+        "rows": 2247461,
+        "users": 29080,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2026-09-17T07:08:21+00:00",
+        "last": "2026-09-18T19:19:13+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1533.parquet",
+        "bytes": 176306105,
+        "rows": 2257163,
+        "users": 28333,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-18T19:19:13+00:00",
+        "last": "2026-09-20T13:19:24+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1534.parquet",
+        "bytes": 181890286,
+        "rows": 2247351,
+        "users": 28960,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-20T13:19:24+00:00",
+        "last": "2026-09-22T04:09:53+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1535.parquet",
+        "bytes": 183323893,
+        "rows": 2244673,
+        "users": 29032,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-22T04:09:53+00:00",
+        "last": "2026-09-23T17:09:57+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1536.parquet",
+        "bytes": 181384324,
+        "rows": 2244561,
+        "users": 29129,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-23T17:09:57+00:00",
+        "last": "2026-09-25T07:45:10+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1537.parquet",
+        "bytes": 183777505,
+        "rows": 2245410,
+        "users": 29535,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-25T07:45:10+00:00",
+        "last": "2026-09-26T21:50:11+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1538.parquet",
+        "bytes": 177375306,
+        "rows": 2245935,
+        "users": 28909,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-26T21:50:11+00:00",
+        "last": "2026-09-28T14:26:13+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1539.parquet",
+        "bytes": 183998319,
+        "rows": 2249061,
+        "users": 29381,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-09-28T14:26:13+00:00",
+        "last": "2026-09-30T03:45:45+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1540.parquet",
+        "bytes": 103262158,
+        "rows": 1254894,
+        "users": 25722,
+        "user_id_min": 9,
+        "user_id_max": 242296,
+        "first": "2026-09-30T03:45:45+00:00",
+        "last": "2026-10-01T00:00:00+00:00",
+        "disk_free_gb": 86.3
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1541.parquet",
+        "bytes": 179675526,
+        "rows": 2252511,
+        "users": 29419,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-01T00:00:01+00:00",
+        "last": "2026-10-02T14:11:01+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1542.parquet",
+        "bytes": 181937305,
+        "rows": 2254383,
+        "users": 29380,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-02T14:11:01+00:00",
+        "last": "2026-10-04T05:57:59+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1543.parquet",
+        "bytes": 183759998,
+        "rows": 2252517,
+        "users": 29683,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-04T05:57:59+00:00",
+        "last": "2026-10-05T20:59:44+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1544.parquet",
+        "bytes": 181777924,
+        "rows": 2251690,
+        "users": 29669,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-05T20:59:44+00:00",
+        "last": "2026-10-07T12:26:01+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1545.parquet",
+        "bytes": 188259948,
+        "rows": 2248589,
+        "users": 29968,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-07T12:26:01+00:00",
+        "last": "2026-10-09T00:39:39+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1546.parquet",
+        "bytes": 180551832,
+        "rows": 2285540,
+        "users": 30083,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-09T00:39:39+00:00",
+        "last": "2026-10-10T16:19:20+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1547.parquet",
+        "bytes": 178644313,
+        "rows": 2292778,
+        "users": 29451,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-10T16:19:20+00:00",
+        "last": "2026-10-12T12:15:53+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1548.parquet",
+        "bytes": 185043346,
+        "rows": 2274023,
+        "users": 30285,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-12T12:15:53+00:00",
+        "last": "2026-10-14T03:14:19+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1549.parquet",
+        "bytes": 184250190,
+        "rows": 2252514,
+        "users": 30055,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-14T03:14:19+00:00",
+        "last": "2026-10-15T16:29:27+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1550.parquet",
+        "bytes": 184597562,
+        "rows": 2262239,
+        "users": 30490,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-15T16:29:27+00:00",
+        "last": "2026-10-17T06:38:37+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1551.parquet",
+        "bytes": 184169276,
+        "rows": 2261934,
+        "users": 29671,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-17T06:38:37+00:00",
+        "last": "2026-10-18T23:15:39+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1552.parquet",
+        "bytes": 183496337,
+        "rows": 2260942,
+        "users": 30086,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-18T23:15:39+00:00",
+        "last": "2026-10-20T13:52:45+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1553.parquet",
+        "bytes": 188286735,
+        "rows": 2257141,
+        "users": 30468,
+        "user_id_min": 5,
+        "user_id_max": 242178,
+        "first": "2026-10-20T13:52:45+00:00",
+        "last": "2026-10-22T02:49:14+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1554.parquet",
+        "bytes": 184951065,
+        "rows": 2265088,
+        "users": 30340,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-22T02:49:15+00:00",
+        "last": "2026-10-23T15:52:08+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1555.parquet",
+        "bytes": 183780682,
+        "rows": 2269437,
+        "users": 30136,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-23T15:52:09+00:00",
+        "last": "2026-10-25T08:53:12+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1556.parquet",
+        "bytes": 189136234,
+        "rows": 2266319,
+        "users": 30722,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-25T08:53:12+00:00",
+        "last": "2026-10-26T22:52:33+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1557.parquet",
+        "bytes": 185557632,
+        "rows": 2266231,
+        "users": 30422,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-26T22:52:34+00:00",
+        "last": "2026-10-28T14:01:38+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1558.parquet",
+        "bytes": 191707690,
+        "rows": 2261551,
+        "users": 31070,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-28T14:01:38+00:00",
+        "last": "2026-10-30T02:50:28+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1559.parquet",
+        "bytes": 186584287,
+        "rows": 2276574,
+        "users": 31167,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-10-30T02:50:28+00:00",
+        "last": "2026-10-31T17:38:41+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1560.parquet",
+        "bytes": 32001193,
+        "rows": 379622,
+        "users": 15975,
+        "user_id_min": 13,
+        "user_id_max": 242296,
+        "first": "2026-10-31T17:38:41+00:00",
+        "last": "2026-11-01T00:00:00+00:00",
+        "disk_free_gb": 86.3
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1561.parquet",
+        "bytes": 183385204,
+        "rows": 2269121,
+        "users": 30818,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-01T00:00:01+00:00",
+        "last": "2026-11-02T16:48:52+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1562.parquet",
+        "bytes": 187133019,
+        "rows": 2266615,
+        "users": 31103,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-02T16:48:52+00:00",
+        "last": "2026-11-04T06:12:46+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1563.parquet",
+        "bytes": 188109574,
+        "rows": 2265228,
+        "users": 31229,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-04T06:12:46+00:00",
+        "last": "2026-11-05T18:01:55+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1564.parquet",
+        "bytes": 187610270,
+        "rows": 2274598,
+        "users": 31432,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-05T18:01:55+00:00",
+        "last": "2026-11-07T07:34:17+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1565.parquet",
+        "bytes": 187616659,
+        "rows": 2272932,
+        "users": 30812,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-07T07:34:17+00:00",
+        "last": "2026-11-08T23:37:53+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1566.parquet",
+        "bytes": 185974974,
+        "rows": 2273416,
+        "users": 31285,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-08T23:37:53+00:00",
+        "last": "2026-11-10T13:56:46+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1567.parquet",
+        "bytes": 191950045,
+        "rows": 2266951,
+        "users": 31745,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-10T13:56:46+00:00",
+        "last": "2026-11-12T01:55:50+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1568.parquet",
+        "bytes": 187295555,
+        "rows": 2274862,
+        "users": 31312,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-12T01:55:50+00:00",
+        "last": "2026-11-13T15:41:35+00:00",
+        "disk_free_gb": 86.2
+      },
+      {
+        "name": "listenbrainz-spark-dump-2789-20261115-000003-full/1569.parquet",
+        "bytes": 165369951,
+        "rows": 2019341,
+        "users": 30050,
+        "user_id_min": 5,
+        "user_id_max": 242296,
+        "first": "2026-11-13T15:41:35+00:00",
+        "last": "2026-11-15T00:00:00+00:00",
+        "disk_free_gb": 86.2
+      }
+    ],
+    "texts": {}
+  },
+  "runner": {
+    "peak_rss_mb": 1604.8,
+    "disk_free_gb_at_end": 86.3,
+    "seconds": 913.2
+  },
+  "status": "OK"
+}

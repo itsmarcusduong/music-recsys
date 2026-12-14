@@ -12,7 +12,9 @@ versions follow SemVer.
   The CI Docker smoke test also requests the page.
 - M7 probe (#33): `music_recsys.listenbrainz` (listen statistics, Spotify links, streamed tar and
   Parquet readers), `scripts/probe_listenbrainz.py`, eval job `m7-probe`, extra `.[listenbrainz]`,
-  ADR-0006 (proposed).
+  ADR-0006 accepted: the last 8 GiB of the ListenBrainz spark dump 2789 (105.7 M listens, 53,645
+  users, 2026-08-31 to 2026-11-15) read by HTTP range; licence CC0 checked in the archives
+  (`results/m7_data_probe.json`, Actions run 49398492077).
 
 ## [1.0.0] - 2026-12-11
 

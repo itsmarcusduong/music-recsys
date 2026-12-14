@@ -87,6 +87,10 @@ are withdrawn. Real data starts in M3.
 
 From M3: [Yambda-50M](https://huggingface.co/datasets/yandex/yambda), real timestamped listening
 events from 10,000 anonymised users ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
+Second dataset (M7, in progress): the most recent 75 days of the
+[ListenBrainz](https://listenbrainz.org) dumps (CC0, named tracks), to replicate the M3/M4 result
+on other listeners ([ADR-0006](docs/decisions/ADR-0006-second-dataset-listenbrainz.md)); Yambda stays
+the primary evaluation.
 
 ## Plan
 
