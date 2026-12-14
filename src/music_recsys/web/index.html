@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>music-recsys · web player</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="panel nav-panel">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>music-recsys</div>
+      <nav class="nav" aria-label="Điều hướng">
+        <button class="nav-item active" data-view="home"><span class="ico ico-home" aria-hidden="true"></span>Trang chủ</button>
+        <button class="nav-item" data-view="search"><span class="ico ico-search" aria-hidden="true"></span>Tìm bài theo ID</button>
+        <button class="nav-item" data-view="liked"><span class="ico ico-heart" aria-hidden="true"></span>Bài đã thích</button>
+      </nav>
+    </div>
+    <div class="panel library-panel">
+      <h2 class="panel-title">Người nghe</h2>
+      <div id="listeners" class="listeners" role="list"></div>
+      <form id="user-form" class="user-form">
+        <input id="user-input" inputmode="numeric" autocomplete="off" placeholder="Nhập user id" aria-label="User id">
+        <button type="submit">Mở</button>
+      </form>
+      <button id="guest" class="guest">Khách (chưa có lịch sử)</button>
+      <h2 class="panel-title">Đã nghe trong 30 ngày <span id="history-count" class="muted"></span></h2>
+      <ul id="history" class="track-list compact"></ul>
+    </div>
+  </aside>
+
+  <main class="main panel" id="main">
+    <header class="topbar">
+      <div>
+        <div id="greeting" class="greeting">Xin chào</div>
+        <div id="model-chip" class="model-chip"></div>
+      </div>
+      <div id="who" class="who"></div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+
+  <aside class="queue panel" aria-label="Danh sách chờ">
+    <h2 class="panel-title">Đang phát</h2>
+    <div id="now-card" class="now-card"></div>
+    <div class="queue-head">
+      <h2 class="panel-title">Tiếp theo</h2>
+      <span id="queue-badge" class="badge"></span>
+    </div>
+    <p id="queue-why" class="why"></p>
+    <ol id="queue" class="track-list"></ol>
+  </aside>
+
+  <footer class="player" aria-label="Trình phát">
+    <div class="player-left" id="player-left"></div>
+    <div class="player-center">
+      <div class="controls">
+        <button id="btn-prev" class="ctrl" aria-label="Bài trước"><span class="ico ico-prev"></span></button>
+        <button id="btn-play" class="ctrl play" aria-label="Phát"><span class="ico ico-play"></span></button>
+        <button id="btn-next" class="ctrl" aria-label="Bài tiếp"><span class="ico ico-next"></span></button>
+      </div>
+      <div class="progress">
+        <span id="t-cur" class="time">0:00</span>
+        <input id="seek" type="range" min="0" max="30" step="0.1" value="0" aria-label="Tua">
+        <span id="t-dur" class="time">0:30</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <span class="note" title="Yambda chỉ có ID ẩn danh, không kèm file nhạc">Âm thanh minh họa tổng hợp</span>
+      <span class="ico ico-vol" aria-hidden="true"></span>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Âm lượng">
+    </div>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

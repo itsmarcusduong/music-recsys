@@ -89,6 +89,36 @@ class KnnArtifact:
         top = self._rank(s, profile, k)
         return [(int(self.catalog[c]), float(s[c])) for c in top], False
 
+    def popular(self, k: int = 10) -> list[tuple[int, float]]:
+        """The fallback list (7-day popularity), for browsing."""
+        return self._fallback(np.empty(0, dtype=np.int64), k)
+
+    def recent_items(self, user_id: int) -> list[int] | None:
+        """Catalog tracks the user listened to in the recent window, most popular first.
+
+        ``None`` for an unknown user. The order is catalog order, not listening time: the artifact
+        keeps the set of recent tracks, not their timestamps.
+        """
+        row = self.user_row(user_id)
+        if row is None:
+            return None
+        cols = self.profile_cols[self.profile_ptr[row] : self.profile_ptr[row + 1]]
+        return [int(self.catalog[c]) for c in np.sort(cols)]
+
+    def sample_users(self, n: int = 8) -> list[tuple[int, int]]:
+        """``n`` known users with recent listens, spread from heavy to light listeners.
+
+        Deterministic: users are sorted by the size of their recent profile and picked at evenly
+        spaced ranks. Returns (user id, number of recent tracks).
+        """
+        sizes = np.diff(self.profile_ptr)
+        rows = np.flatnonzero(sizes > 0)
+        if len(rows) == 0 or n <= 0:
+            return []
+        rows = rows[np.argsort(-sizes[rows], kind="stable")]
+        picks = np.unique(np.linspace(0, len(rows) - 1, min(n, len(rows))).round().astype(int))
+        return [(int(self.users[rows[p]]), int(sizes[rows[p]])) for p in picks]
+
     def _fallback(self, exclude: np.ndarray, k: int) -> list[tuple[int, float]]:
         keep = self.fallback[~np.isin(self.fallback, exclude)][:k]
         return [(int(self.catalog[c]), 0.0) for c in keep]

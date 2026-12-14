@@ -122,11 +122,29 @@ curl -X POST localhost:8000/recommendations -H "Content-Type: application/json" 
 sessions get 7-day popularity, known users without listens in the last 30 days get whole-period
 popularity without the tracks they already heard.
 
+### Web player demo
+
+Open `http://localhost:8000/` for a web player over the same API
+([ADR-0005](docs/decisions/ADR-0005-web-demo.md)): pick a listener, browse their recommendations,
+play a track and watch "Up next" change as the session grows. Yambda has anonymous ids only, so
+tracks are shown as "Track #id" with generated covers and the sound is a short clip synthesized in the
+browser from the id, labelled on the page as an illustration. The page shows behaviour, not quality;
+no number in this README comes from it.
+
+![Web player on the synthetic demo model](docs/img/web_player.png)
+
+*Screenshot with the synthetic demo model (`scripts/make_demo_artifact.py`), not the Yambda model.*
+
+Without Docker: `pip install -e ".[serve]"`, then
+`MUSIC_RECSYS_MODEL=models/knn30d.npz uvicorn music_recsys.api:app` (PowerShell:
+`$env:MUSIC_RECSYS_MODEL="models\knn30d.npz"; uvicorn music_recsys.api:app`). Read-only endpoints
+used by the page: `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`.
+
 ## Project layout
 
 | Path | Content |
 |---|---|
-| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service |
+| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `web/` the web player |
 | `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `check_m4_data.py`), report and release helpers |
 | `Dockerfile` | service image (model mounted at `/models`) |
 | `results/` | results files, written only by the `eval` workflow |
