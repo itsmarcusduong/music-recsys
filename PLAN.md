@@ -9,6 +9,7 @@ Milestones follow technical results, not dates. Done criteria are fixed before t
 | M3 Real data and baselines (done) | v0.3.0 | data decision (ADR) with license checked at the source; time-based split with leakage checks; popularity, item-kNN and ALS; recall@k and NDCG@k with per-user bootstrap CIs; test run once |
 | M4 Better model (done) | v0.4.0 | protocol merged before running; one change per variant; adopted only if the CI of the gain over the M3 choice excludes zero |
 | M5 Service (done) | v1.0.0 | FastAPI endpoint, Docker image, measured latency, model card |
+| M6 Web demo | v1.1.0 | web player served by the API ([ADR-0005](docs/decisions/ADR-0005-web-demo.md)); browse endpoints tested; no new model or number |
 
 Data for M3: Yambda-50M ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
 Model adopted in M4: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).

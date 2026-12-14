@@ -50,6 +50,9 @@ jobs:
           for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
           curl -sf localhost:8000/health | grep -q '"status":"ok"'
           curl -sf "localhost:8000/users/1/recommendations?k=5" | grep -q '"items"'
+          curl -sf localhost:8000/ | grep -q "/static/app.js"
+          curl -sf localhost:8000/static/app.js > /dev/null
+          curl -sf "localhost:8000/popular?k=3" | grep -q '"fallback":true'
           docker logs api
       - name: Image size
         run: |

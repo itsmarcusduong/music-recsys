@@ -5,6 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- M6 web player demo (#30): `GET /` serves a dark web player (plain HTML, CSS, JavaScript inside the
+  package) over the existing API; illustrative synthesized audio because Yambda has no audio
+  (ADR-0005). Read-only endpoints `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`.
+  The CI Docker smoke test also requests the page.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

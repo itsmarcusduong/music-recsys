@@ -111,3 +111,51 @@ def test_api(setup):
         s = client.post("/recommendations", json={"recent_items": [int(art.catalog[0])], "k": 3})
         assert s.status_code == 200 and len(s.json()["items"]) == 3
     api.state.clear()
+
+
+def test_browse_helpers(setup):
+    art = setup[4]
+    assert art.popular(5) == art.recommend_user(-1, 5)[0]
+    sizes = np.diff(art.profile_ptr)
+    sample = art.sample_users(4)
+    assert 1 <= len(sample) <= 4
+    assert len({u for u, _ in sample}) == len(sample)
+    for u, n in sample:
+        row = art.user_row(u)
+        assert n == sizes[row] > 0
+        assert len(art.recent_items(u)) == n
+    counts = [n for _, n in sample]
+    assert counts == sorted(counts, reverse=True)  # heavy to light
+    assert art.recent_items(-1) is None
+    empty = next(int(u) for u, s in zip(art.users, sizes, strict=True) if s == 0)
+    assert art.recent_items(empty) == []
+    # catalog order: most popular first
+    u = sample[0][0]
+    pos = {int(i): p for p, i in enumerate(art.catalog)}
+    assert [pos[i] for i in art.recent_items(u)] == sorted(pos[i] for i in art.recent_items(u))
+
+
+def test_web_and_browse_endpoints(setup):
+    art = setup[4]
+    api.state["model"] = art
+    with TestClient(api.app) as client:
+        page = client.get("/")
+        assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+        assert "/static/app.js" in page.text
+        for f in ("app.js", "style.css"):
+            assert client.get(f"/static/{f}").status_code == 200
+        pop = client.get("/popular", params={"k": 4}).json()
+        assert pop["fallback"] is True and len(pop["items"]) == 4
+        users = client.get("/users/sample", params={"n": 3}).json()["users"]
+        assert users and all(x["recent_tracks"] > 0 for x in users)
+        u = users[0]["user_id"]
+        h = client.get(f"/users/{u}/history", params={"k": 2}).json()
+        assert h["known"] and h["total"] == users[0]["recent_tracks"] and len(h["items"]) <= 2
+        assert client.get("/users/-5/history").json() == {
+            "user_id": -5,
+            "known": False,
+            "total": 0,
+            "items": [],
+        }
+        assert client.get("/popular", params={"k": 0}).status_code == 422
+    api.state.clear()
