@@ -31,14 +31,16 @@ from pathlib import Path
 
 from music_recsys.listenbrainz import (
     BASE_URL,
+    Chain,
     ListenStats,
-    add_all,
     head_text,
     index_links,
     iter_json_lines,
+    json_shape,
     listen_time_profile,
     parquet_file_stats,
     stream_members,
+    tar_header_offset,
 )
 
 UA = {"User-Agent": "music-recsys-probe (github.com/itsmarcusduong/music-recsys)"}
@@ -92,12 +94,19 @@ def read_listens_archive(
     stats = ListenStats()
     members: list[dict] = []
     texts: dict[str, str] = {}
+    shapes: list = []
 
     def on_member(m, f) -> None:
         members.append({"name": m.name, "bytes": m.size})
         base = Path(m.name).name
         if m.name.endswith(".listens"):
-            add_all(stats, iter_json_lines(f))
+            docs = iter_json_lines(f)
+            for doc in docs:
+                if len(shapes) < 3:
+                    shape = json_shape(doc)
+                    if shape not in shapes:
+                        shapes.append(shape)
+                stats.add(doc)
         elif any(h in base.upper() for h in TEXT_HINTS) and m.size < 200_000:
             texts[m.name] = head_text(f)
 
@@ -114,6 +123,7 @@ def read_listens_archive(
         files=len(members),
         largest_files=sorted(members, key=lambda x: -x["bytes"])[:10],
         texts=texts,
+        json_shapes=shapes,
     )
     return out
 
@@ -129,8 +139,33 @@ def dump_time(url: str) -> int:
     )
 
 
-def read_spark_head(url: str, max_bytes: int, max_seconds: float) -> dict:
-    """Stream the first Parquet files of a spark dump; each is summarised then deleted."""
+def open_tail(url: str, max_bytes: int) -> tuple:
+    """Open the last ``max_bytes`` of a tar over HTTP, starting at the first member header."""
+    head = urllib.request.Request(url, headers=UA, method="HEAD")
+    with urllib.request.urlopen(head, timeout=60) as r:
+        size = int(r.headers["Content-Length"])
+        ranges = r.headers.get("Accept-Ranges")
+    start = max(0, (size - max_bytes) // 512 * 512)
+    req = urllib.request.Request(url, headers={**UA, "Range": f"bytes={start}-"})
+    r = urllib.request.urlopen(req, timeout=120)
+    if r.status != 206:
+        r.close()
+        raise RuntimeError(f"server ignored the Range request (status {r.status}, {ranges})")
+    chunk = r.read(32 << 20)
+    off = tar_header_offset(chunk)
+    if off is None:
+        r.close()
+        raise RuntimeError("no tar header in the first 32 MiB of the tail")
+    info = {"archive_bytes": size, "accept_ranges": ranges, "tail_start": start + off}
+    return Chain(chunk[off:], r), r, info
+
+
+def read_spark_head(url: str, max_bytes: int, max_seconds: float, tail: bool = False) -> dict:
+    """Stream the first (or, with ``tail``, the last) Parquet files of a spark dump.
+
+    Each file is summarised then deleted. The spark dump is ordered by month, oldest first, so
+    the tail holds the most recent listens.
+    """
     ref = dump_time(url)
     tmp = Path(tempfile.mkdtemp(prefix="lb-spark-"))
     files: list[dict] = []
@@ -183,14 +218,22 @@ def read_spark_head(url: str, max_bytes: int, max_seconds: float) -> dict:
     schema: dict = {}
     non_null: dict = {}
     t0 = time.monotonic()
-    with open_stream(url) as r:
-        read = stream_members(r, on_member, max_bytes=max_bytes, max_seconds=max_seconds)
+    where: dict = {}
+    if tail:
+        stream, resp, where = open_tail(url, max_bytes)
+        with resp:
+            read = stream_members(stream, on_member, max_seconds=max_seconds)
+    else:
+        with open_stream(url) as r:
+            read = stream_members(r, on_member, max_bytes=max_bytes, max_seconds=max_seconds)
     secs = time.monotonic() - t0
     shutil.rmtree(tmp, ignore_errors=True)
     rows = sum(f["rows"] for f in files)
     return {
         "url": url,
         "dump_time": iso(ref),
+        "part": "tail" if tail else "head",
+        **where,
         **read,
         "seconds": round(secs, 1),
         "mb_per_second": round(read["bytes_read"] / 2**20 / secs, 1) if secs else None,
@@ -219,6 +262,7 @@ def newest_incremental_with_listens(max_dirs: int = 6) -> dict:
     """Try the newest incremental directories until one listens dump holds listens."""
     dirs = sorted(d for d in index_links(get_text(BASE_URL + "incremental/")) if d.endswith("/"))
     tried = []
+    last = None
     for d in reversed(dirs[-max_dirs:]):
         url = BASE_URL + "incremental/" + d
         files = index_links(get_text(url))
@@ -230,21 +274,24 @@ def newest_incremental_with_listens(max_dirs: int = 6) -> dict:
         if out["stats"]["listens"] > 0:
             out["tried"] = tried
             return out
-    return {"tried": tried, "stats": None}
+        last = out
+    return {"tried": tried, "stats": None, "last_read": last}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="results/m7_data_probe.json")
-    ap.add_argument("--spark-gb", type=float, default=3.0)
-    ap.add_argument("--spark-minutes", type=float, default=12.0)
-    ap.add_argument("--listens-gb", type=float, default=8.0, help="decompressed JSON budget")
-    ap.add_argument("--listens-minutes", type=float, default=12.0)
+    ap.add_argument("--spark-gb", type=float, default=5.0, help="size of the tail to read")
+    ap.add_argument("--spark-minutes", type=float, default=25.0)
     args = ap.parse_args(argv)
 
     started = datetime.now(timezone.utc)
     result: dict = {
         "milestone": "M7",
+        "earlier_runs": {
+            "49389323884": "sample dump is metadata only; spark head = oldest months (2002-2007)",
+            "49393096937": "listens JSON not parsed (field format); spark dump ordered by month",
+        },
         "issue": 33,
         "purpose": "feasibility probe, no model and no quality metric",
         "accessed": started.isoformat(),
@@ -259,19 +306,12 @@ def main(argv: list[str] | None = None) -> int:
     }
     full = latest_dir(BASE_URL + "fullexport/", "full")
     steps = {
-        "sample_members": lambda: read_listens_archive(
-            pick_file(latest_dir(BASE_URL + "sample/", "sample"), "sample-dump", ".tar.zst")
-        ),
         "incremental": newest_incremental_with_listens,
-        "spark_head": lambda: read_spark_head(
+        "spark_tail": lambda: read_spark_head(
             pick_file(full, "spark-dump", ".tar"),
             int(args.spark_gb * 2**30),
             args.spark_minutes * 60,
-        ),
-        "listens_head": lambda: read_listens_archive(
-            pick_file(full, "listens-dump", ".tar.zst"),
-            int(args.listens_gb * 2**30),
-            args.listens_minutes * 60,
+            tail=True,
         ),
     }
     for name, step in steps.items():

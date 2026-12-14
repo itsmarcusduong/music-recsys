@@ -6,6 +6,7 @@ Dumps: https://data.metabrainz.org/pub/musicbrainz/listenbrainz/ . A listen is o
 
 from __future__ import annotations
 
+import io
 import re
 import tarfile
 import time
@@ -41,6 +42,34 @@ def listen_recording_mbid(listen: dict) -> str | None:
     return mapping.get("recording_mbid") or info.get("recording_mbid") or None
 
 
+def to_unix(value: Any) -> int | None:
+    """Unix seconds from an int/float or an ISO 8601 string; None otherwise."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, str):
+        from datetime import datetime, timezone
+
+        try:
+            d = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp())
+    return None
+
+
+def json_shape(value: Any, depth: int = 4) -> Any:
+    """Keys and value types of a JSON document, values removed (to record a format, not data)."""
+    if isinstance(value, dict):
+        if depth == 0:
+            return "object"
+        return {k: json_shape(v, depth - 1) for k, v in value.items()}
+    if isinstance(value, list):
+        return [json_shape(value[0], depth - 1)] if value else []
+    return type(value).__name__
+
+
 def listen_user(listen: dict) -> Any:
     return listen.get("user_id", listen.get("user_name"))
 
@@ -66,8 +95,8 @@ class ListenStats:
 
     def add(self, listen: dict) -> None:
         meta = listen.get("track_metadata")
-        t = listen.get("listened_at")
-        if not isinstance(meta, dict) or not isinstance(t, (int, float)):
+        t = to_unix(listen.get("listened_at"))
+        if not isinstance(meta, dict) or t is None:
             self.bad += 1
             return
         t = int(t)
@@ -204,6 +233,40 @@ def index_links(html: str) -> list[str]:
     p = _Links()
     p.feed(html)
     return p.links
+
+
+def tar_header_offset(buf: bytes) -> int | None:
+    """Offset of the first valid ustar header in ``buf`` (scanned at 512-byte steps)."""
+    for off in range(0, len(buf) - 511, 512):
+        block = buf[off : off + 512]
+        if block[257:262] != b"ustar":
+            continue
+        try:
+            stored = int(block[148:156].split(b"\0")[0].strip() or b"-1", 8)
+        except ValueError:
+            continue
+        if stored == sum(block[:148]) + 8 * 32 + sum(block[156:]):
+            return off
+    return None
+
+
+class Chain(io.RawIOBase):
+    """A read-only stream: ``head`` bytes, then the rest of ``tail``."""
+
+    def __init__(self, head: bytes, tail: IO[bytes]) -> None:
+        self.head = io.BytesIO(head)
+        self.tail = tail
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, b) -> int:
+        n = self.head.readinto(b)
+        if n:
+            return n
+        data = self.tail.read(len(b))
+        b[: len(data)] = data
+        return len(data)
 
 
 def stream_members(
