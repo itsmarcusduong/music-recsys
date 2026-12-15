@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from music_recsys.accounts import SESSION_DAYS, Account, AccountStore, AuthError
-from music_recsys.browse import Browser
+from music_recsys.browse import WEEKLY_TOP, Browser
 from music_recsys.serving import KnnArtifact
 
 MAX_K = 100
@@ -236,7 +236,7 @@ def charts(k: int = Query(50, ge=1, le=MAX_K)) -> Charts:
         week=_items(b.top_week(k)),
         period=_items(b.top_period(k)),
         artists=[ArtistEntry(**a) for a in b.top_artists(k)],
-        weekly_top=200,
+        weekly_top=WEEKLY_TOP,
     )
 
 

@@ -11,7 +11,7 @@ Milestones follow technical results, not dates. Done criteria are fixed before t
 | M5 Service (done) | v1.0.0 | FastAPI endpoint, Docker image, measured latency, model card |
 | M6 Web demo (done) | v1.1.0 | web player served by the API ([ADR-0005](docs/decisions/ADR-0005-web-demo.md)); browse endpoints tested; no new model or number |
 | M7 Second dataset (done) | v1.1.0 | ListenBrainz probe and licence ([ADR-0006](docs/decisions/ADR-0006-second-dataset-listenbrainz.md)); protocol merged before running; the M4 comparison run once on its test day; served artifact with titles and Spotify links passes a parity gate |
-| M8 Product features | v1.2.0 | accounts with hashed passwords, guest mode, onboarding, feedback rules, charts, search and reasons in the web player ([ADR-0007](docs/decisions/ADR-0007-product-features.md)); model and numbers unchanged; tests against hand-computed values and a browser check |
+| M8 Product features (done) | v1.2.0 | accounts with hashed passwords, guest mode, onboarding, feedback rules, charts, search and reasons in the web player ([ADR-0007](docs/decisions/ADR-0007-product-features.md)); model and numbers unchanged; tests against hand-computed values and a browser check |
 
 Data for M3: Yambda-50M ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
 Model adopted in M4: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).

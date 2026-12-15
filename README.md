@@ -2,15 +2,17 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v1.1.0 (M6: web player; M7: the result replicated on ListenBrainz, served with real
-titles and Spotify links; [report](docs/reports/v1.1.0.md), [model card](docs/MODEL_CARD.md)). All
-planned milestones are done.
+**Status:** v1.2.0 (M8: the web player becomes a small music app with accounts, feedback, charts,
+search and a one-click launcher, model unchanged; [report](docs/reports/v1.2.0.md),
+[model card](docs/MODEL_CARD.md)). Earlier: M6 web player and M7 replication on ListenBrainz
+([v1.1.0](docs/reports/v1.1.0.md)). All planned milestones are done.
 Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
 
 In short: an audit showed that the earlier project's 99.6% measured nothing (M2); on 46 million real
 listening events, recent-listening item kNN doubles NDCG@10 over popularity on a held-out day (M3,
 M4); a FastAPI service returns that exact model in a few milliseconds (M5); the same comparison,
-run once on 105 million ListenBrainz listens, gives the same gain (M7). Every number below is
+run once on 105 million ListenBrainz listens, gives the same gain (M7); a web app with accounts,
+feedback, charts and search puts that unchanged model in front of a listener (M6, M8). Every number below is
 copied by script from a results file written by GitHub Actions, with its 95% confidence interval.
 
 ## Why a rebuild

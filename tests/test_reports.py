@@ -175,3 +175,14 @@ def test_v110_report_tables_match_results():
         assert table in report
     svc = json.loads((ROOT / "results" / "m7_service.json").read_text(encoding="utf-8"))
     assert report_m7.service_table(svc) in report
+
+
+_spec8 = importlib.util.spec_from_file_location("report_m8", ROOT / "scripts" / "report_m8.py")
+report_m8 = importlib.util.module_from_spec(_spec8)
+_spec8.loader.exec_module(report_m8)
+
+
+def test_v120_report_tables_match_the_code():
+    report = (ROOT / "docs" / "reports" / "v1.2.0.md").read_text(encoding="utf-8")
+    for table in report_m8.tables():
+        assert table in report
