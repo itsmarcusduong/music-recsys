@@ -159,3 +159,11 @@ def test_m7_results_came_from_actions_and_passed_the_gate():
     assert r["environment"]["run_id"] != "local"
     assert r["test"]["outcome"] == "replicated"
     assert set(r["test"]["new"]) == {"P-7d", "K50-30d"}
+
+
+def test_m7_service_table_in_readme_and_parity_passed():
+    r = json.loads((ROOT / "results" / "m7_service.json").read_text(encoding="utf-8"))
+    assert r["status"] == "OK" and r["parity_gate"]["passed"]
+    assert r["environment"]["run_id"] != "local"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert report_m7.service_table(r) in readme

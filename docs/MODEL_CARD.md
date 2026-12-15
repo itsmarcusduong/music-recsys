@@ -50,6 +50,15 @@ The served code reproduces that number exactly ([results/m5_service.json](../res
 Latency is measured in-process with FastAPI's test client on a 4-CPU GitHub runner; the network and
 the container add to it. Concurrency is not measured.
 
+## ListenBrainz variant (M7)
+The same model code, trained on the most recent 75 days of ListenBrainz listens (CC0; dump 2789,
+2026-08-31 to 2026-11-15; [ADR-0006](decisions/ADR-0006-second-dataset-listenbrainz.md)), catalog
+20,000 tracks. On its test day it beats 7-day popularity, as on Yambda
+([results/m7_listenbrainz.json](../results/m7_listenbrainz.json)). The served file adds titles,
+artists and Spotify track ids taken from ListenBrainz listens
+([results/m7_service.json](../results/m7_service.json)); links were not checked track by track.
+It is a demo option; the default model stays the Yambda one.
+
 ## Fallbacks
 - Unknown users and sessions without any known track: 7-day popularity.
 - Known users without listens in the last 30 days: whole-period popularity without their tracks.

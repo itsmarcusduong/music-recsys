@@ -23,6 +23,11 @@ versions follow SemVer.
   day K50-30d 0.0121 vs P-7d 0.0004 NDCG@10, Δ +0.0118 [+0.0109, +0.0126]: **replicated**. Catalog
   20,000 items after the first run (49480863138) exceeded the 60-minute budget, as the protocol
   prescribes.
+- M7 service (#40, protocol #41, `results/m7_service.json`, Actions run 49544420723): ListenBrainz
+  artifact with titles, artists and Spotify track ids (91.0% of 20,000 catalog tracks linked);
+  parity with the M7 test NDCG@10 exact (0.012116062); p95 2.5 ms. API `Item.title/artist/spotify_id`,
+  `GET /items/{id}`; web player embeds Spotify for linked tracks, illustrative clip otherwise. A first
+  run (49528754487) ran out of memory; the fix frees raw arrays and keys MSIDs as int64.
 
 ## [1.0.0] - 2026-12-11
 
