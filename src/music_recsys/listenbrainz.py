@@ -325,3 +325,86 @@ def head_text(f: IO[bytes], limit: int = 2000) -> str:
 def add_all(stats: ListenStats, listens: Iterable[dict]) -> None:
     for x in listens:
         stats.add(x)
+
+
+def read_spark_listens(fileobj: IO[bytes], log: Callable[[str], None] = lambda _: None) -> dict:
+    """Listens of a spark-dump tar stream as integer arrays (protocol m7_listenbrainz.md).
+
+    Item key: ``recording_mbid`` when present, else ``recording_msid``. Users and items are mapped
+    to dense ints in order of first appearance; ``listened_at`` becomes unix seconds. Each Parquet
+    member is read (four columns) from a temporary file and deleted.
+    """
+    import os
+    import tempfile
+
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    users: dict[int, int] = {}
+    items: dict[str, int] = {}
+    parts: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+    files: list[str] = []
+    mbid_rows = 0
+    tmp = tempfile.mkdtemp(prefix="lb-m7-")
+    path = os.path.join(tmp, "part.parquet")
+
+    def on_member(m: tarfile.TarInfo, f: IO[bytes]) -> None:
+        nonlocal mbid_rows
+        if not m.name.endswith(".parquet"):
+            return
+        with open(path, "wb") as out:
+            while chunk := f.read(8 << 20):
+                out.write(chunk)
+        t = pq.read_table(
+            path, columns=["listened_at", "user_id", "recording_mbid", "recording_msid"]
+        )
+        os.remove(path)
+        mbid = t["recording_mbid"].cast(pa.string())
+        mbid_rows += len(mbid) - mbid.null_count
+        key = pc.coalesce(mbid, t["recording_msid"].cast(pa.string())).combine_chunks()
+        enc = pc.dictionary_encode(key)
+        local = np.fromiter(
+            (items.setdefault(s, len(items)) for s in enc.dictionary.to_pylist()), dtype=np.int64
+        )
+        item = local[enc.indices.to_numpy(zero_copy_only=False)]
+        raw_users = t["user_id"].to_numpy()
+        uniq, inv = np.unique(raw_users, return_inverse=True)
+        umap = np.fromiter((users.setdefault(int(u), len(users)) for u in uniq), dtype=np.int64)
+        uid = umap[inv]
+        ts = t["listened_at"].cast(pa.timestamp("s")).cast(pa.int64()).to_numpy()
+        parts.append((uid.astype(np.int32), item.astype(np.int32), ts.astype(np.int64)))
+        files.append(m.name)
+        log(f"{m.name}: {len(ts):,} rows, {len(items):,} items so far")
+
+    read = stream_members(fileobj, on_member)
+    os.rmdir(tmp)
+    uid = np.concatenate([p[0] for p in parts]) if parts else np.empty(0, np.int32)
+    item = np.concatenate([p[1] for p in parts]) if parts else np.empty(0, np.int32)
+    ts = np.concatenate([p[2] for p in parts]) if parts else np.empty(0, np.int64)
+    return {
+        "uid": uid,
+        "item": item,
+        "ts": ts,
+        "files": files,
+        "rows": len(ts),
+        "users": len(users),
+        "items": len(items),
+        "share_with_recording_mbid": round(mbid_rows / len(ts), 4) if len(ts) else 0.0,
+        "bytes_read": read["bytes_read"],
+    }
+
+
+def drop_exact_duplicates(uid, item, ts) -> tuple:
+    """Keep one of each (user, item, timestamp).
+
+    Returns the arrays sorted by time, then user, then item, and the number of rows removed.
+    """
+    import numpy as np
+
+    order = np.lexsort((item, uid, ts))
+    u, i, t = uid[order], item[order], ts[order]
+    keep = np.ones(len(t), dtype=bool)
+    keep[1:] = (u[1:] != u[:-1]) | (i[1:] != i[:-1]) | (t[1:] != t[:-1])
+    return u[keep], i[keep], t[keep], int((~keep).sum())

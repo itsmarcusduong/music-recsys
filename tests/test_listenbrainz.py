@@ -224,3 +224,56 @@ def test_dump_timestamp_field():
         }
     )
     assert s.summary()["listens"] == 1 and s.summary()["first_listen"] == 1443521965
+
+
+def _spark_tar(tables: list) -> io.BytesIO:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for n, t in enumerate(tables):
+            sink = io.BytesIO()
+            pq.write_table(t, sink, compression="zstd")
+            data = sink.getvalue()
+            info = tarfile.TarInfo(f"d/{n}.parquet")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+        info = tarfile.TarInfo("d/COPYING")
+        info.size = 3
+        tar.addfile(info, io.BytesIO(b"CC0"))
+    buf.seek(0)
+    return buf
+
+
+def test_read_spark_listens_keys_and_dedup():
+    import numpy as np
+
+    from music_recsys.listenbrainz import drop_exact_duplicates, read_spark_listens
+
+    ts = lambda xs: pa.array([x * 1_000_000_000 for x in xs], type=pa.timestamp("ns"))  # noqa: E731
+    t1 = pa.table(
+        {
+            "listened_at": ts([10, 10, 20]),
+            "user_id": [500, 500, 7],
+            "recording_mbid": ["m1", "m1", None],
+            "recording_msid": ["s1", "s1", "s2"],
+            "recording_name": ["a", "a", "b"],
+        }
+    )
+    t2 = pa.table(
+        {
+            "listened_at": ts([30, 40]),
+            "user_id": [7, 900],
+            "recording_mbid": [None, "m1"],
+            "recording_msid": ["s2", "s9"],
+            "recording_name": ["b", "a"],
+        }
+    )
+    out = read_spark_listens(_spark_tar([t1, t2]))
+    assert out["rows"] == 5 and out["files"] == ["d/0.parquet", "d/1.parquet"]
+    assert out["users"] == 3 and out["items"] == 2  # m1 (mbid) and s2 (msid fallback)
+    assert out["share_with_recording_mbid"] == 0.6
+    assert out["item"].tolist() == [0, 0, 1, 1, 0]  # s9 is ignored because its mbid is m1
+    assert out["uid"].tolist() == [1, 1, 0, 0, 2]  # dense ids by sorted raw id within a file
+    assert out["ts"].tolist() == [10, 10, 20, 30, 40]
+    u, i, t, removed = drop_exact_duplicates(out["uid"], out["item"], out["ts"])
+    assert removed == 1 and t.tolist() == [10, 20, 30, 40]
+    assert np.all(np.diff(t) >= 0)
