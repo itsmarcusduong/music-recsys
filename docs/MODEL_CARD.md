@@ -64,6 +64,12 @@ It is a demo option; the default model stays the Yambda one.
 - Known users without listens in the last 30 days: whole-period popularity without their tracks.
 Every response says whether a fallback was used.
 
+## Use in the web player (M8)
+Accounts and feedback in the web player ([ADR-0007](decisions/ADR-0007-product-features.md)) only
+choose the profile passed to this model and the tracks it must exclude; scores, neighbours and the
+ranking rule are unchanged. Whether feedback improves recommendations is not measured, and nothing
+stored by the app is used to train or evaluate the model.
+
 ## Limitations
 - Quality was measured on one day; differences below about 0.003 NDCG@10 are not resolved.
 - Only new tracks are recommended; most real listening is repeats (two thirds of next-day pairs).

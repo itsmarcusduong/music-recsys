@@ -193,6 +193,8 @@ def test_item_metadata_roundtrip_and_api(setup, tmp_path):
             "title": None,
             "artist": None,
             "spotify_id": None,
+            "because_id": None,
+            "because_title": None,
         }
         u = client.get("/users/sample", params={"n": 1}).json()["users"][0]["user_id"]
         h = client.get(f"/users/{u}/history", params={"k": 1}).json()

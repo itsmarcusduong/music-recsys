@@ -5,6 +5,20 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Added
+- M8 product features in the web player (#46, [ADR-0007](docs/decisions/ADR-0007-product-features.md)):
+  local accounts (`music_recsys.accounts`, SQLite at `MUSIC_RECSYS_DB`, scrypt password hashes,
+  `HttpOnly` session cookie) with guest mode; onboarding by artist; like, "not interested" and skip
+  feedback that sets the model's input profile and exclusions; charts, accent-insensitive search
+  and artist pages (`music_recsys.browse`); "Because you listened to X" reasons
+  (`KnnArtifact.explain`); "About the model" dialog replacing the kNN wording on the main screens.
+- Endpoints `/charts`, `/search`, `/artists`, `/artist`, `/auth/*`, `/me`, `/me/library`,
+  `/me/events`, `/me/recommendations`; recommendation items carry `because_id` and `because_title`.
+- `scripts/make_demo_artifact.py --titles` for screenshots with invented names.
+
+### Changed
+- `KnnArtifact.recommend_items` takes extra tracks to exclude; scores and order are unchanged.
+
 ### Fixed
 - Web player (#44): the Spotify embed could stay silent in browsers that block its iframe or
   autoplay (reported in Cốc Cốc). Creating the embed now times out after 8 s and falls back to the

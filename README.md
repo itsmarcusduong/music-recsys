@@ -140,7 +140,7 @@ run as an artifact, and never committed. Put it in `models/` before starting the
 
 ```bash
 docker build -t music-recsys .
-docker run -p 8000:8000 -v "$PWD/models:/models" music-recsys
+docker run -p 8000:8000 -v "$PWD/models:/models" -v music-recsys-data:/home/app/data music-recsys
 curl "localhost:8000/users/42/recommendations?k=10"
 curl -X POST localhost:8000/recommendations -H "Content-Type: application/json" \
      -d '{"recent_items": [1, 2, 3], "k": 10}'
@@ -150,18 +150,36 @@ curl -X POST localhost:8000/recommendations -H "Content-Type: application/json" 
 sessions get 7-day popularity, known users without listens in the last 30 days get whole-period
 popularity without the tracks they already heard.
 
-### Web player demo
+### Web player
 
 Open `http://localhost:8000/` for a web player over the same API
-([ADR-0005](docs/decisions/ADR-0005-web-demo.md)): pick a listener, browse their recommendations,
-play a track and watch "Up next" change as the session grows. Yambda has anonymous ids only, so
-tracks are shown as "Track #id" with generated covers and the sound is a short clip synthesized in the
-browser from the id, labelled on the page as an illustration. The page shows behaviour, not quality;
-no number in this README comes from it.
+([ADR-0005](docs/decisions/ADR-0005-web-demo.md), [ADR-0007](docs/decisions/ADR-0007-product-features.md)):
 
-![Web player on the synthetic demo model](docs/img/web_player.png)
+- **Accounts**: sign up or log in (local SQLite at `MUSIC_RECSYS_DB`, default `data/app.db`,
+  passwords hashed with scrypt, `HttpOnly` session cookie); a new account can pick artists so its
+  first recommendations are personal. Without an account, a guest plays as one of the dataset's
+  listeners.
+- **Feedback**: like, "not interested" and skips (left before 10 s) change the account's next
+  recommendations by fixed rules: they choose the model's input profile and excluded tracks, the
+  model itself is unchanged.
+- **Charts**: top of the week, top of the data period and artists, from the orders stored in the
+  model file (no listen counts are shown because none are stored).
+- **Search** by title or artist, accents ignored; **artist pages**; **reasons** ("Because you
+  listened to X", X being the profile track with the largest term in the score). The model's
+  description moved to an "About the model" dialog.
 
-*Screenshot with the synthetic demo model (`scripts/make_demo_artifact.py`), not the Yambda model.*
+Tracks with a Spotify link play through Spotify's embed; the others play a short clip synthesized
+in the browser, labelled as an illustration. The page shows behaviour, not quality: no number in this
+README comes from it, and whether feedback improves recommendations is not measured.
+
+![Web player home after onboarding, synthetic demo model](docs/img/web_player.png)
+
+| Onboarding | Charts |
+|---|---|
+| ![Artist picks for a new account](docs/img/web_player_onboarding.png) | ![Weekly chart](docs/img/web_player_charts.png) |
+
+*Screenshots with the synthetic demo model and invented names (`scripts/make_demo_artifact.py
+models/demo.npz --titles`), not a real model.*
 
 #### With real titles: the ListenBrainz model
 The K50-30d model evaluated on ListenBrainz in M7 can be served instead, with track titles,
@@ -188,15 +206,17 @@ The 19.1% fallback share is users with no listens in the last 30 days of the 75-
 
 Without Docker: `pip install -e ".[serve]"`, then
 `MUSIC_RECSYS_MODEL=models/knn30d.npz uvicorn music_recsys.api:app` (PowerShell:
-`$env:MUSIC_RECSYS_MODEL="models\knn30d.npz"; uvicorn music_recsys.api:app`). Read-only endpoints
-used by the page: `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`,
-`GET /items/{id}`.
+`$env:MUSIC_RECSYS_MODEL="models\knn30d.npz"; uvicorn music_recsys.api:app`). Endpoints used by
+the page: `GET /popular`, `/charts`, `/search`, `/artists`, `/artist`, `/items/{id}`,
+`/users/sample`, `/users/{id}/history`, `/users/{id}/recommendations`, `POST /recommendations`;
+accounts: `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`, `/me/library`,
+`POST /me/events`, `/me/recommendations`. The full list is at `/docs`.
 
 ## Project layout
 
 | Path | Content |
 |---|---|
-| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `web/` the web player, `listenbrainz.py` the ListenBrainz readers |
+| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `accounts.py` and `browse.py` the web player's accounts and charts/search, `web/` the web player, `listenbrainz.py` the ListenBrainz readers |
 | `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `probe_listenbrainz.py`, `check_m4_data.py`), report (`report_m*.py`) and release helpers |
 | `Dockerfile` | service image (model mounted at `/models`) |
 | `results/` | results files, written only by the `eval` workflow |
