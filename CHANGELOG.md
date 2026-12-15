@@ -5,6 +5,8 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
 ### Added
 - M8 product features in the web player (#46, [ADR-0007](docs/decisions/ADR-0007-product-features.md)):
   local accounts (`music_recsys.accounts`, SQLite at `MUSIC_RECSYS_DB`, scrypt password hashes,
