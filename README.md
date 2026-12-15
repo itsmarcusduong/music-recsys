@@ -167,7 +167,8 @@ no number in this README comes from it.
 The K50-30d model evaluated on ListenBrainz in M7 can be served instead, with track titles,
 artists and, where ListenBrainz listens carry one, a Spotify track id: linked tracks play through
 Spotify's embedded player (a preview, or the full track for a signed-in Spotify user), the others
-keep the illustrative clip ([protocol](docs/protocols/m7_service.md),
+keep the illustrative clip. If the browser blocks the embed or its autoplay, the player says so
+after a few seconds and offers "Open in Spotify" or the illustrative clip instead of staying silent ([protocol](docs/protocols/m7_service.md),
 [results file](results/m7_service.json)):
 
 | Measure | Value |

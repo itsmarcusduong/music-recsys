@@ -5,6 +5,12 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+### Fixed
+- Web player (#44): the Spotify embed could stay silent in browsers that block its iframe or
+  autoplay (reported in Cốc Cốc). Creating the embed now times out after 8 s and falls back to the
+  illustrative clip; if playback has not started 6 s after `play()`, the now-playing card says so
+  and offers "Use illustrative audio"; linked tracks always show an "Open in Spotify" link.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
