@@ -225,7 +225,11 @@ class Synth {
 
 
 // ---------- playback: Spotify embed when the track has a link, else the illustrative synth ----------
-const spot = { api: null, ctrl: null, ready: null, playing: false, pos: 0, dur: 30, started: false, down: false };
+const spot = { api: null, ctrl: null, ready: null, playing: false, pos: 0, dur: 30, started: false, down: false, stalled: false, watch: 0 };
+const SPOTIFY_LOAD_MS = 10000; // iFrame API script
+const SPOTIFY_EMBED_MS = 8000; // createController callback (the embed iframe answering)
+const SPOTIFY_START_MS = 6000; // play() -> first playback_update with progress
+const spotifyUrl = (sid) => `https://open.spotify.com/track/${encodeURIComponent(sid)}`;
 function loadSpotify() {
   if (!spot.ready) {
     spot.ready = new Promise((resolve, reject) => {
@@ -237,7 +241,7 @@ function loadSpotify() {
       tag.src = "https://open.spotify.com/embed/iframe-api/v1";
       tag.async = true;
       tag.onerror = () => reject(new Error("Spotify embed API unreachable"));
-      setTimeout(() => reject(new Error("Spotify embed API timeout")), 10000);
+      setTimeout(() => reject(new Error("Spotify embed API timeout")), SPOTIFY_LOAD_MS);
       document.body.appendChild(tag);
     });
     spot.ready.catch(() => {
@@ -246,36 +250,60 @@ function loadSpotify() {
   }
   return spot.ready;
 }
+function setStalled(v) {
+  if (spot.stalled === v) return;
+  spot.stalled = v;
+  renderNow();
+}
+function onSpotifyUpdate(e) {
+  const d = e.data;
+  spot.playing = !d.isPaused;
+  spot.pos = d.position / 1000;
+  if (d.duration > 0) spot.dur = d.duration / 1000;
+  if (!d.isPaused && d.position > 0) {
+    spot.started = true;
+    setStalled(false);
+  }
+  if (spot.started && d.isPaused && d.duration > 0 && d.position >= d.duration - 800) {
+    spot.started = false;
+    next();
+  }
+  setPlayIcons();
+}
 async function spotifyStart(sid) {
   const api = await loadSpotify();
   const uri = `spotify:track:${sid}`;
   spot.started = false;
   spot.pos = 0;
+  setStalled(false);
   if (!spot.ctrl) {
-    await new Promise((resolve) => {
+    // Some browsers load the script but block the embed iframe, so the callback never fires.
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        $("#spotify-slot").replaceChildren();
+        reject(new Error("Spotify embed did not answer"));
+      }, SPOTIFY_EMBED_MS);
       const el = document.createElement("div");
       $("#spotify-slot").replaceChildren(el);
       api.createController(el, { uri, width: "100%", height: 152 }, (c) => {
+        clearTimeout(timer);
         spot.ctrl = c;
-        c.addListener("playback_update", (e) => {
-          const d = e.data;
-          spot.playing = !d.isPaused;
-          spot.pos = d.position / 1000;
-          if (d.duration > 0) spot.dur = d.duration / 1000;
-          if (!d.isPaused && d.position > 0) spot.started = true;
-          if (spot.started && d.isPaused && d.duration > 0 && d.position >= d.duration - 800) {
-            spot.started = false;
-            next();
-          }
-          setPlayIcons();
-        });
+        c.addListener("playback_update", onSpotifyUpdate);
         resolve();
       });
+    }).catch((err) => {
+      spot.down = true;
+      throw err;
     });
   } else {
     spot.ctrl.loadUri(uri);
   }
   spot.ctrl.play();
+  // Autoplay or third-party restrictions can leave the embed loaded but silent: say so instead of waiting.
+  clearTimeout(spot.watch);
+  spot.watch = setTimeout(() => {
+    if (player.mode === "spotify" && !spot.started && info.get(state.current)?.spotify_id === sid) setStalled(true);
+  }, SPOTIFY_START_MS);
 }
 const player = {
   mode: "synth",
@@ -301,7 +329,9 @@ const player = {
   },
   startSynth(id) {
     if (spot.ctrl) spot.ctrl.pause();
+    clearTimeout(spot.watch);
     spot.playing = false;
+    spot.stalled = false;
     this.mode = "synth";
     synth.load(id);
     synth.play();
@@ -538,9 +568,17 @@ function renderNow() {
     $("#player-left").innerHTML = "";
     return;
   }
-  const link = hasLink(id) && !spot.down;
-  const sub = link ? "Phát qua trình phát nhúng của Spotify" : `${artistOf(id) ? "Không có link Spotify · " : ""}âm thanh minh họa ${PREVIEW} giây`;
-  $("#now-card").innerHTML = `${link ? "" : cover(id)}<div class="now-title">${esc(title(id))}</div><div class="now-sub">${esc(artistOf(id) || datasetName)}</div><div class="now-sub">${sub}</div>`;
+  const sid = info.get(id)?.spotify_id;
+  const link = Boolean(sid) && !spot.down;
+  const open = sid ? ` · <a class="open-spotify" href="${spotifyUrl(sid)}" target="_blank" rel="noopener">Mở trên Spotify ↗</a>` : "";
+  const sub = link
+    ? `Phát qua trình phát nhúng của Spotify${open}`
+    : `${sid ? "" : artistOf(id) ? "Không có link Spotify · " : ""}âm thanh minh họa ${PREVIEW} giây${open}`;
+  const warn =
+    link && spot.stalled
+      ? `<div class="stall" role="status">Spotify chưa phát được trong trình duyệt này (thường do chặn tự phát hoặc chặn khung nhúng/cookie bên thứ ba). Bấm ▶ trong khung Spotify, mở bài trên Spotify, hoặc <button class="stall-btn" data-synth>Dùng âm thanh minh họa</button></div>`
+      : "";
+  $("#now-card").innerHTML = `${link ? "" : cover(id)}<div class="now-title">${esc(title(id))}</div><div class="now-sub">${esc(artistOf(id) || datasetName)}</div><div class="now-sub">${sub}</div>${warn}`;
   $("#spotify-slot").hidden = !link;
   $(".note").textContent = link ? "Phát qua Spotify" : "Âm thanh minh họa tổng hợp";
   const liked = state.liked.has(id);
@@ -618,6 +656,13 @@ function tick() {
 
 // ---------- events ----------
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-synth]")) {
+    spot.down = true; // the user chose illustrative audio for the rest of the visit
+    if (state.current !== null) player.startSynth(state.current);
+    renderNow();
+    setPlayIcons();
+    return;
+  }
   const like = e.target.closest("[data-like]");
   if (like) {
     e.stopPropagation();
