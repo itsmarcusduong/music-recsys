@@ -2,7 +2,9 @@
 
 Music recommendation, rebuilt so that its offline numbers can be trusted.
 
-**Status:** v1.0.0 (M5: service, Docker image, [model card](docs/MODEL_CARD.md)). All planned milestones are done.
+**Status:** v1.1.0 (M6: web player; M7: the result replicated on ListenBrainz, served with real
+titles and Spotify links; [report](docs/reports/v1.1.0.md), [model card](docs/MODEL_CARD.md)). All
+planned milestones are done.
 Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/decisions/ADR-0004-adopt-recent-item-knn.md)).
 
 In short: an audit showed that the earlier project's 99.6% measured nothing (M2); on 46 million real
@@ -108,7 +110,7 @@ are withdrawn. Real data starts in M3.
 
 From M3: [Yambda-50M](https://huggingface.co/datasets/yandex/yambda), real timestamped listening
 events from 10,000 anonymised users ([ADR-0003](docs/decisions/ADR-0003-dataset-yambda.md)).
-Second dataset (M7, in progress): the most recent 75 days of the
+Second dataset (M7): the most recent 75 days of the
 [ListenBrainz](https://listenbrainz.org) dumps (CC0, named tracks), to replicate the M3/M4 result
 on other listeners ([ADR-0006](docs/decisions/ADR-0006-second-dataset-listenbrainz.md)); Yambda stays
 the primary evaluation.
@@ -126,7 +128,7 @@ ruff check . && ruff format --check . && pytest
 
 Extras: `.[serve]` is the HTTP service only (numpy, FastAPI); `.[yambda]` reads Yambda and runs
 the M3 to M5 experiments; `.[legacy]` reproduces the earlier project (M2); `.[listenbrainz]` reads
-ListenBrainz dumps for the second dataset (M7, in progress). Experiments are run by the
+ListenBrainz dumps for the second dataset (M7). Experiments are run by the
 `eval` workflow (Actions > eval > Run workflow, choose a job), which downloads the data at a pinned
 revision and commits the results file; nothing is computed by hand.
 
@@ -193,8 +195,8 @@ used by the page: `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`
 
 | Path | Content |
 |---|---|
-| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `web/` the web player |
-| `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `check_m4_data.py`), report and release helpers |
+| `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `web/` the web player, `listenbrainz.py` the ListenBrainz readers |
+| `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `probe_listenbrainz.py`, `check_m4_data.py`), report (`report_m*.py`) and release helpers |
 | `Dockerfile` | service image (model mounted at `/models`) |
 | `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |

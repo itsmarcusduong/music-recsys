@@ -5,7 +5,10 @@ versions follow SemVer.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
+- Milestone report [docs/reports/v1.1.0.md](docs/reports/v1.1.0.md).
 - M6 web player demo (#30): `GET /` serves a dark web player (plain HTML, CSS, JavaScript inside the
   package) over the existing API; illustrative synthesized audio because Yambda has no audio
   (ADR-0005). Read-only endpoints `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`.

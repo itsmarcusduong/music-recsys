@@ -167,3 +167,11 @@ def test_m7_service_table_in_readme_and_parity_passed():
     assert r["environment"]["run_id"] != "local"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert report_m7.service_table(r) in readme
+
+
+def test_v110_report_tables_match_results():
+    report = (ROOT / "docs" / "reports" / "v1.1.0.md").read_text(encoding="utf-8")
+    for table in report_m7.tables(_m7()):
+        assert table in report
+    svc = json.loads((ROOT / "results" / "m7_service.json").read_text(encoding="utf-8"))
+    assert report_m7.service_table(svc) in report
