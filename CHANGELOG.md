@@ -15,6 +15,9 @@ versions follow SemVer.
 - Endpoints `/charts`, `/search`, `/artists`, `/artist`, `/auth/*`, `/me`, `/me/library`,
   `/me/events`, `/me/recommendations`; recommendation items carry `because_id` and `because_title`.
 - `scripts/make_demo_artifact.py --titles` for screenshots with invented names.
+- One-click web demo (#48): `start_demo.bat` (Windows) and `start_demo.sh` create `.venv` once and
+  run `scripts/demo.py`, which picks the model in `models/`, finds a free port from 8010, keeps
+  accounts in `data/app.db` and opens the browser.
 
 ### Changed
 - `KnnArtifact.recommend_items` takes extra tracks to exclude; scores and order are unchanged.

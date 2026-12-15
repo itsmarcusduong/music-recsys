@@ -121,6 +121,16 @@ Milestones and their done criteria are in [PLAN.md](PLAN.md).
 
 ## Quick start
 
+**Web demo in one click.** Put a model file in `models/` (`knn30d_listenbrainz.npz` from the
+Artifacts of Actions run 49544420723, or `knn30d.npz` from the `m5-service` job), then double-click
+`start_demo.bat` on Windows or run `./start_demo.sh` on macOS/Linux. The first run creates `.venv`
+and installs `.[serve]` (needs Python 3.10+ and internet); later runs start in seconds. The script
+([scripts/demo.py](scripts/demo.py)) picks the model, finds a free port from 8010, keeps accounts
+in `data/app.db` and opens the browser. With no model in `models/` it serves a synthetic demo model
+with invented names and says so. Options: `--model PATH`, `--port N`, `--no-browser`.
+
+Development:
+
 ```bash
 pip install -e ".[dev,legacy,yambda,serve,listenbrainz]"
 ruff check . && ruff format --check . && pytest
@@ -217,7 +227,8 @@ accounts: `POST /auth/register`, `/auth/login`, `/auth/logout`, `GET /me`, `/me/
 | Path | Content |
 |---|---|
 | `src/music_recsys/` | library code; `serving.py` and `api.py` are the service, `accounts.py` and `browse.py` the web player's accounts and charts/search, `web/` the web player, `listenbrainz.py` the ListenBrainz readers |
-| `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `probe_listenbrainz.py`, `check_m4_data.py`), report (`report_m*.py`) and release helpers |
+| `start_demo.bat`, `start_demo.sh` | one-click web demo (prepare `.venv`, then `scripts/demo.py`) |
+| `scripts/` | experiment scripts (`run_m*.py`, `probe_yambda.py`, `probe_listenbrainz.py`, `check_m4_data.py`), report (`report_m*.py`), demo launcher (`demo.py`, `make_demo_artifact.py`) and release helpers |
 | `Dockerfile` | service image (model mounted at `/models`) |
 | `results/` | results files, written only by the `eval` workflow |
 | `tests/` | unit tests, including README checks |
