@@ -1,0 +1,219 @@
+{
+  "experiment": "m7_service",
+  "protocol": "docs/protocols/m7_service.md",
+  "data_gate": {
+    "expected": {
+      "files": 49,
+      "rows": 105658444,
+      "first": "2026-08-31T17:37:43+00:00",
+      "last": "2026-11-15T00:00:00+00:00"
+    },
+    "observed": {
+      "files": 49,
+      "rows": 105658444,
+      "first": "2026-08-31T17:37:43+00:00",
+      "last": "2026-11-15T00:00:00+00:00"
+    },
+    "passed": true
+  },
+  "parity_gate": {
+    "expected_m7_test_ndcg_at_10": 0.012116061994168195,
+    "observed": 0.012116061994168195,
+    "tolerance": 5e-05,
+    "passed": true,
+    "details": {
+      "users": 22347,
+      "users_with_fallback": 797,
+      "ndcg_at_10": {
+        "value": 0.012116061994168195,
+        "ci_low": 0.011302146840945137,
+        "ci_high": 0.012961497664313888
+      },
+      "recall_at_100": {
+        "value": 0.039437311146523525,
+        "ci_low": 0.037703165981838184,
+        "ci_high": 0.04116231110088781
+      }
+    }
+  },
+  "status": "OK",
+  "artifact": {
+    "path": "models/knn30d_listenbrainz.npz",
+    "bytes": 27754960,
+    "build_seconds": 117.5,
+    "users": 53645,
+    "catalog_size": 20000,
+    "items_with_title": 20000,
+    "meta": {
+      "model": "item kNN, cosine, last 30 days (ADR-0004)",
+      "train_end": 1794700800,
+      "catalog_size": 20000,
+      "recent_days": 30,
+      "k": 50,
+      "dataset": "ListenBrainz",
+      "source": "ListenBrainz spark dump 2789 (CC0), listens 2026-08-31 to 2026-11-15",
+      "m7_test_outcome": "replicated"
+    }
+  },
+  "spotify_links": {
+    "incremental_dumps": [
+      {
+        "dump": "listenbrainz-listens-dump-2850-20261215-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2849-20261215-000003-incremental.tar.zst",
+        "listens": 11340793
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2848-20261214-000002-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2847-20261214-000002-incremental.tar.zst",
+        "listens": 10921610
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2846-20261213-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2845-20261213-000002-incremental.tar.zst",
+        "listens": 12539906
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2844-20261212-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2843-20261212-000002-incremental.tar.zst",
+        "listens": 10036972
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2842-20261211-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2841-20261211-000002-incremental.tar.zst",
+        "listens": 14518171
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2840-20261210-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2839-20261210-000002-incremental.tar.zst",
+        "listens": 13725738
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2838-20261209-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2837-20261209-000003-incremental.tar.zst",
+        "listens": 17972094
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2836-20261208-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2835-20261208-000002-incremental.tar.zst",
+        "listens": 18164574
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2834-20261207-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2833-20261207-000002-incremental.tar.zst",
+        "listens": 21005086
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2832-20261206-000002-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2831-20261206-000003-incremental.tar.zst",
+        "listens": 24135292
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2830-20261205-000003-incremental.tar.zst",
+        "listens": 25699411
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2829-20261204-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2828-20261204-000003-incremental.tar.zst",
+        "listens": 20806693
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2827-20261203-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2826-20261203-000002-incremental.tar.zst",
+        "listens": 23672513
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2825-20261202-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2824-20261202-000003-incremental.tar.zst",
+        "listens": 16000494
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2821-20261201-000003-incremental.tar.zst",
+        "listens": 0
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2820-20261201-000003-incremental.tar.zst",
+        "listens": 15592077
+      },
+      {
+        "dump": "listenbrainz-listens-dump-2819-20261130-000003-incremental.tar.zst",
+        "listens": 0
+      }
+    ],
+    "msids_with_link": 66833,
+    "catalog_items_with_link": 18190,
+    "catalog_share_with_link": 0.9095,
+    "last_30d_catalog_listens_on_linked_items": 0.9194,
+    "fallback_top10_with_link": 10
+  },
+  "latency": {
+    "load_seconds": 0.24,
+    "known_user_ms": {
+      "p50": 1.737,
+      "p95": 2.546,
+      "p99": 2.983,
+      "n": 1000
+    },
+    "known_user_fallback_share": 0.191,
+    "session_20_items_ms": {
+      "p50": 1.49,
+      "p95": 1.843,
+      "p99": 1.993,
+      "n": 200
+    },
+    "budget_p95_ms": 100.0,
+    "within_budget": true
+  },
+  "environment": {
+    "git_commit": "af5a06c68ce40b27b3465d5830d5245c0d3cf6dd",
+    "run_id": "49544420723",
+    "versions": {
+      "python": "3.12.16",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pyarrow": "26.0.1",
+      "implicit": "0.7.3"
+    },
+    "peak_rss_mb": 14058,
+    "started_utc": "2026-12-15T12:53:17+00:00",
+    "seconds": 2493.5
+  }
+}
