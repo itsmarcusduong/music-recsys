@@ -159,6 +159,43 @@ def test_web_and_browse_endpoints(setup):
             "known": False,
             "total": 0,
             "items": [],
+            "tracks": [],
         }
         assert client.get("/popular", params={"k": 0}).status_code == 422
+    api.state.clear()
+
+
+def test_item_metadata_roundtrip_and_api(setup, tmp_path):
+    art = setup[4]
+    n = len(art.catalog)
+    titled = KnnArtifact(
+        **{k: v for k, v in art.__dict__.items() if not k.startswith("_")},
+    )
+    titled.item_title = np.array([f"Song {i}" for i in range(n)], dtype=np.str_)
+    titled.item_artist = np.array(["Band"] * n, dtype=np.str_)
+    titled.item_spotify = np.array(
+        ["A" * 22 if i % 2 == 0 else "" for i in range(n)], dtype=np.str_
+    )
+    titled.save(tmp_path / "t.npz")
+    back = KnnArtifact.load(tmp_path / "t.npz")
+    first = int(back.catalog[0])
+    assert back.item_info(first) == {"title": "Song 0", "artist": "Band", "spotify_id": "A" * 22}
+    assert "spotify_id" not in back.item_info(int(back.catalog[1]))
+    assert back.item_info(-1) == {} and art.item_info(first) == {}
+    api.state["model"] = back
+    with TestClient(api.app) as client:
+        pop = client.get("/popular", params={"k": 3}).json()["items"]
+        assert all(x["title"].startswith("Song ") and x["artist"] == "Band" for x in pop)
+        assert client.get(f"/items/{first}").json()["spotify_id"] == "A" * 22
+        assert client.get("/items/-1").json() == {
+            "item_id": -1,
+            "score": 0.0,
+            "title": None,
+            "artist": None,
+            "spotify_id": None,
+        }
+        u = client.get("/users/sample", params={"n": 1}).json()["users"][0]["user_id"]
+        h = client.get(f"/users/{u}/history", params={"k": 1}).json()
+        assert h["total"] >= len(h["items"]) == len(h["tracks"]) == 1
+        assert h["tracks"][0]["item_id"] == h["items"][0] and h["tracks"][0]["title"]
     api.state.clear()

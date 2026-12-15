@@ -23,6 +23,9 @@ WEB = Path(__file__).parent / "web"
 class Item(BaseModel):
     item_id: int
     score: float
+    title: str | None = None
+    artist: str | None = None
+    spotify_id: str | None = Field(None, description="Spotify track id, when known (ListenBrainz)")
 
 
 class Recommendations(BaseModel):
@@ -49,6 +52,7 @@ class History(BaseModel):
     known: bool
     total: int
     items: list[int] = Field(description="recent tracks in catalog (popularity) order, not by time")
+    tracks: list[Item] = Field(default_factory=list, description="the same tracks with metadata")
 
 
 state: dict[str, KnnArtifact] = {}
@@ -71,8 +75,12 @@ def _model() -> KnnArtifact:
     return state["model"]
 
 
+def _item(i: int, s: float) -> Item:
+    return Item(item_id=i, score=s, **_model().item_info(i))
+
+
 def _out(pairs, fallback) -> Recommendations:
-    return Recommendations(items=[Item(item_id=i, score=s) for i, s in pairs], fallback=fallback)
+    return Recommendations(items=[_item(i, s) for i, s in pairs], fallback=fallback)
 
 
 @app.get("/", include_in_schema=False)
@@ -90,6 +98,12 @@ def popular(k: int = Query(10, ge=1, le=MAX_K)) -> Recommendations:
     return _out(_model().popular(k), True)
 
 
+@app.get("/items/{item_id}", response_model=Item)
+def item(item_id: int) -> Item:
+    """One track with its metadata when the model stores it (score is 0)."""
+    return _item(item_id, 0.0)
+
+
 @app.get("/users/sample", response_model=Listeners)
 def sample_users(n: int = Query(8, ge=1, le=50)) -> Listeners:
     pairs = _model().sample_users(n)
@@ -101,7 +115,9 @@ def user_history(user_id: int, k: int = Query(50, ge=1, le=500)) -> History:
     items = _model().recent_items(user_id)
     if items is None:
         return History(user_id=user_id, known=False, total=0, items=[])
-    return History(user_id=user_id, known=True, total=len(items), items=items[:k])
+    head = items[:k]
+    tracks = [_item(i, 0.0) for i in head]
+    return History(user_id=user_id, known=True, total=len(items), items=head, tracks=tracks)
 
 
 @app.get("/users/{user_id}/recommendations", response_model=Recommendations)

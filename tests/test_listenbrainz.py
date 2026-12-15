@@ -277,3 +277,43 @@ def test_read_spark_listens_keys_and_dedup():
     u, i, t, removed = drop_exact_duplicates(out["uid"], out["item"], out["ts"])
     assert removed == 1 and t.tolist() == [10, 20, 30, 40]
     assert np.all(np.diff(t) >= 0)
+
+
+def test_read_spark_listens_meta():
+    from music_recsys.listenbrainz import read_spark_listens
+
+    t = pa.table(
+        {
+            "listened_at": pa.array([1, 2, 3], type=pa.timestamp("s")),
+            "user_id": [1, 2, 1],
+            "recording_mbid": ["m1", None, "m1"],
+            "recording_msid": ["s1", "s2", "s3"],
+            "recording_name": ["Song", "Other", "Song (live)"],
+            "artist_name": ["A", "B", "A"],
+        }
+    )
+    out = read_spark_listens(_spark_tar([t, t]), collect_meta=True)
+    assert out["keys"] == ["m1", "s2"]
+    from music_recsys.listenbrainz import catalog_metadata
+
+    meta = catalog_metadata([1, 0], out)  # catalog order: item 1 first
+    assert meta["title"] == ["Other", "Song"] and meta["artist"] == ["B", "A"]
+    assert meta["msid_pos"] == {"s1": 1, "s2": 0, "s3": 1}
+    only = catalog_metadata([1], out)
+    assert only["title"] == ["Other"] and only["msid_pos"] == {"s2": 0}
+
+
+def test_spotify_by_msid():
+    from music_recsys.listenbrainz import spotify_by_msid
+
+    a, b = "A" * 22, "B" * 22
+    url = lambda s: f"https://open.spotify.com/track/{s}"  # noqa: E731
+    xs = [
+        {"recording_msid": "m1", "track_metadata": {"additional_info": {"spotify_id": url(a)}}},
+        {"recording_msid": "m1", "track_metadata": {"additional_info": {"spotify_id": url(b)}}},
+        {"recording_msid": "m1", "track_metadata": {"additional_info": {"origin_url": url(b)}}},
+        {"recording_msid": "m2", "track_metadata": {"additional_info": {}}},
+        {"recording_msid": "m3", "track_metadata": {"additional_info": {"spotify_id": url(a)}}},
+    ]
+    assert spotify_by_msid(xs) == {"m1": b, "m3": a}
+    assert spotify_by_msid(xs, wanted={"m3"}) == {"m3": a}

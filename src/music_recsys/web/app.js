@@ -4,18 +4,24 @@
 const $ = (s) => document.querySelector(s);
 const PREVIEW = 30; // seconds of illustrative audio per track
 const fmt = (x, d = 2) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 // ---------- API ----------
 async function get(path) {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return r.json();
+  return keep(await r.json());
+}
+function keep(j) {
+  remember(j.items);
+  remember(j.tracks);
+  return j;
 }
 async function post(path, body) {
   const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return r.json();
+  return keep(await r.json());
 }
 
 // ---------- deterministic randomness from the track id ----------
@@ -52,7 +58,14 @@ function cover(id, cls = "") {
   const style = `--c1:${p.c1};--c2:${p.c2};--c3:${p.c3};--px:${p.px};--py:${p.py}`;
   return `<div class="cover ${cls}" style="${style}" data-mark="#${String(id).slice(-4)}" aria-hidden="true"></div>`;
 }
-const title = (id) => `Bài #${id}`;
+const info = new Map(); // item id -> {title, artist, spotify_id} when the model stores them
+function remember(items) {
+  for (const it of items || []) if (it.title) info.set(it.item_id, { title: it.title, artist: it.artist, spotify_id: it.spotify_id });
+  return items;
+}
+const title = (id) => info.get(id)?.title || `Bài #${id}`;
+const artistOf = (id) => info.get(id)?.artist || "";
+const hasLink = (id) => Boolean(info.get(id)?.spotify_id);
 
 // ---------- illustrative audio: a short loop synthesized from the id ----------
 const SCALES = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10], [0, 2, 4, 7, 9, 11, 14]];
@@ -210,6 +223,106 @@ class Synth {
   }
 }
 
+
+// ---------- playback: Spotify embed when the track has a link, else the illustrative synth ----------
+const spot = { api: null, ctrl: null, ready: null, playing: false, pos: 0, dur: 30, started: false, down: false };
+function loadSpotify() {
+  if (!spot.ready) {
+    spot.ready = new Promise((resolve, reject) => {
+      window.onSpotifyIframeApiReady = (api) => {
+        spot.api = api;
+        resolve(api);
+      };
+      const tag = document.createElement("script");
+      tag.src = "https://open.spotify.com/embed/iframe-api/v1";
+      tag.async = true;
+      tag.onerror = () => reject(new Error("Spotify embed API unreachable"));
+      setTimeout(() => reject(new Error("Spotify embed API timeout")), 10000);
+      document.body.appendChild(tag);
+    });
+    spot.ready.catch(() => {
+      spot.down = true; // unreachable (offline, blocked): illustrative audio for the rest of the visit
+    });
+  }
+  return spot.ready;
+}
+async function spotifyStart(sid) {
+  const api = await loadSpotify();
+  const uri = `spotify:track:${sid}`;
+  spot.started = false;
+  spot.pos = 0;
+  if (!spot.ctrl) {
+    await new Promise((resolve) => {
+      const el = document.createElement("div");
+      $("#spotify-slot").replaceChildren(el);
+      api.createController(el, { uri, width: "100%", height: 152 }, (c) => {
+        spot.ctrl = c;
+        c.addListener("playback_update", (e) => {
+          const d = e.data;
+          spot.playing = !d.isPaused;
+          spot.pos = d.position / 1000;
+          if (d.duration > 0) spot.dur = d.duration / 1000;
+          if (!d.isPaused && d.position > 0) spot.started = true;
+          if (spot.started && d.isPaused && d.duration > 0 && d.position >= d.duration - 800) {
+            spot.started = false;
+            next();
+          }
+          setPlayIcons();
+        });
+        resolve();
+      });
+    });
+  } else {
+    spot.ctrl.loadUri(uri);
+  }
+  spot.ctrl.play();
+}
+const player = {
+  mode: "synth",
+  get playing() {
+    return this.mode === "spotify" ? spot.playing : synth.playing;
+  },
+  start(id) {
+    const sid = spot.down ? null : info.get(id)?.spotify_id;
+    if (sid) {
+      synth.kill();
+      this.mode = "spotify";
+      spotifyStart(sid).catch(() => {
+        toast("Không tải được trình phát Spotify; dùng âm thanh minh họa");
+        if (state.current === id) {
+          this.startSynth(id);
+          renderNow();
+          setPlayIcons();
+        }
+      });
+    } else {
+      this.startSynth(id);
+    }
+  },
+  startSynth(id) {
+    if (spot.ctrl) spot.ctrl.pause();
+    spot.playing = false;
+    this.mode = "synth";
+    synth.load(id);
+    synth.play();
+  },
+  toggle() {
+    if (this.mode === "spotify") spot.ctrl?.togglePlay();
+    else if (synth.playing) synth.pause();
+    else synth.play();
+  },
+  position() {
+    return this.mode === "spotify" ? spot.pos : synth.song ? synth.position() : 0;
+  },
+  duration() {
+    return this.mode === "spotify" ? spot.dur : PREVIEW;
+  },
+  seek(t) {
+    if (this.mode === "spotify") spot.ctrl?.seek(t);
+    else synth.seek(t);
+  },
+};
+
 // ---------- state ----------
 const synth = new Synth();
 const state = {
@@ -252,9 +365,9 @@ function card(item, sub) {
   const on = item.item_id === state.current;
   return `<div class="card${on ? " playing" : ""}" data-open="${item.item_id}" role="button" tabindex="0">
     ${cover(item.item_id)}
-    <button class="fab" data-play="${item.item_id}" aria-label="Phát ${title(item.item_id)}"><span class="ico ${on && synth.playing ? "ico-pause" : "ico-play"}"></span></button>
-    <div class="card-title">${title(item.item_id)}</div>
-    <div class="card-sub">${sub(item)}</div>
+    <button class="fab" data-play="${item.item_id}" aria-label="Phát ${esc(title(item.item_id))}"><span class="ico ${on && player.playing ? "ico-pause" : "ico-play"}"></span></button>
+    <div class="card-title">${esc(title(item.item_id))}</div>
+    <div class="card-sub">${esc(artistOf(item.item_id) || sub(item))}</div>
   </div>`;
 }
 function row(item, i, sub) {
@@ -263,7 +376,7 @@ function row(item, i, sub) {
   return `<li><div class="track-row${id === state.current ? " playing" : ""}" data-play="${id}" role="button" tabindex="0">
     <span class="t-num">${i === undefined ? "" : i + 1}</span>
     ${cover(id, i === undefined ? "xs" : "sm")}
-    <span><div class="t-title">${title(id)}</div><div class="t-sub">${sub(item)}</div></span>
+    <span><div class="t-title">${esc(title(id))}${hasLink(id) ? ' <span class="link-dot" title="Có link Spotify"></span>' : ""}</div><div class="t-sub">${esc(artistOf(id) || sub(item))}</div></span>
     <span class="t-score">${item.score ? fmt(item.score) : ""}</span>
     <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>
   </div></li>`;
@@ -271,6 +384,7 @@ function row(item, i, sub) {
 const scoreSub = (it) => (it.score > 0 ? `Điểm kNN ${fmt(it.score)}` : "Phổ biến 7 ngày qua");
 const reasonSub = (it) => (it.score > 0 ? "Gợi ý item kNN" : "Phổ biến 7 ngày qua");
 let catalogSize = 0;
+let datasetName = "Yambda";
 function section(head, sub, body) {
   return `<section class="section"><div class="section-head"><h2>${head}</h2></div>${sub ? `<p class="section-sub">${sub}</p>` : ""}${body}</section>`;
 }
@@ -293,7 +407,7 @@ async function renderHome() {
       : `Item kNN (cosine, K = 50) trên ${state.historyTotal} bài ${who} nghe trong 30 ngày; bài đã nghe bị loại.`,
     grid(mine.items, scoreSub),
   );
-  if (because) html += section(`Vì bạn vừa nghe ${title(last)}`, "Láng giềng gần nhất của bài vừa phát.", grid(because.items, scoreSub));
+  if (because) html += section(`Vì bạn vừa nghe ${esc(title(last))}`, "Láng giềng gần nhất của bài vừa phát.", grid(because.items, scoreSub));
   html += section("Phổ biến 7 ngày qua", "Danh sách dự phòng cho người dùng mới.", grid(pop.items, () => "Phổ biến 7 ngày qua"));
   if (state.played.length) {
     const recent = [...new Set([...state.played].reverse())].slice(0, 12).map((id) => ({ item_id: id, score: 0 }));
@@ -305,15 +419,16 @@ async function renderHome() {
 async function renderTrack(id) {
   const p = palette(id);
   $("#main").style.setProperty("--hero", p.c1);
-  const sim = await post("/recommendations", { recent_items: [id], k: 10 });
+  const [sim, self] = await Promise.all([post("/recommendations", { recent_items: [id], k: 10 }), get(`/items/${id}`)]);
+  remember([self]);
   if (state.view !== "track") return;
   const liked = state.liked.has(id);
-  const playingThis = state.current === id && synth.playing;
+  const playingThis = state.current === id && player.playing;
   $("#view").innerHTML = `
     <div class="hero">${cover(id)}<div>
       <div class="hero-kicker">Bài hát</div>
-      <h1>${title(id)}</h1>
-      <div class="hero-meta">ID ẩn danh của Yambda · ${sim.fallback ? "ngoài" : "trong"} catalog ${catalogSize.toLocaleString("vi-VN")} bài của mô hình · bản xem trước ${PREVIEW} giây (âm thanh minh họa)</div>
+      <h1>${esc(title(id))}</h1>
+      <div class="hero-meta">${artistOf(id) ? `${esc(artistOf(id))} · ` : `ID ẩn danh của ${datasetName} · `}${sim.fallback ? "ngoài" : "trong"} catalog ${catalogSize.toLocaleString("vi-VN")} bài của mô hình · ${hasLink(id) ? "phát qua trình phát nhúng của Spotify" : `${PREVIEW} giây âm thanh minh họa`}</div>
     </div></div>
     <div class="actions">
       <button class="big-play" data-play="${id}" aria-label="Phát"><span class="ico ${playingThis ? "ico-pause" : "ico-play"}"></span></button>
@@ -423,13 +538,17 @@ function renderNow() {
     $("#player-left").innerHTML = "";
     return;
   }
-  $("#now-card").innerHTML = `${cover(id)}<div class="now-title">${title(id)}</div><div class="now-sub">Yambda · âm thanh minh họa ${PREVIEW} giây</div>`;
+  const link = hasLink(id) && !spot.down;
+  const sub = link ? "Phát qua trình phát nhúng của Spotify" : `${artistOf(id) ? "Không có link Spotify · " : ""}âm thanh minh họa ${PREVIEW} giây`;
+  $("#now-card").innerHTML = `${link ? "" : cover(id)}<div class="now-title">${esc(title(id))}</div><div class="now-sub">${esc(artistOf(id) || datasetName)}</div><div class="now-sub">${sub}</div>`;
+  $("#spotify-slot").hidden = !link;
+  $(".note").textContent = link ? "Phát qua Spotify" : "Âm thanh minh họa tổng hợp";
   const liked = state.liked.has(id);
-  $("#player-left").innerHTML = `${cover(id, "sm")}<div class="meta"><div class="t-title">${title(id)}</div><div class="t-sub">${state.played.length} bài trong phiên</div></div>
+  $("#player-left").innerHTML = `${cover(id, "sm")}<div class="meta"><div class="t-title">${esc(title(id))}</div><div class="t-sub">${esc(artistOf(id) || `${state.played.length} bài trong phiên`)}</div></div>
     <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>`;
 }
 function setPlayIcons() {
-  const playing = synth.playing;
+  const playing = player.playing;
   $("#btn-play .ico").className = `ico ${playing ? "ico-pause" : "ico-play"}`;
   $("#btn-play").setAttribute("aria-label", playing ? "Tạm dừng" : "Phát");
   document.querySelectorAll(".fab .ico, .big-play .ico").forEach((el) => {
@@ -449,9 +568,8 @@ async function play(id) {
   }
   state.current = id;
   if (state.played.at(-1) !== id) state.played.push(id);
-  synth.load(id);
-  synth.play();
   renderNow();
+  player.start(id);
   setPlayIcons();
   try {
     await refreshQueue();
@@ -467,8 +585,7 @@ function togglePlay() {
     if (first) play(first.item_id);
     return;
   }
-  if (synth.playing) synth.pause();
-  else synth.play();
+  player.toggle();
   setPlayIcons();
 }
 function next() {
@@ -476,8 +593,8 @@ function next() {
   if (first) play(first.item_id);
 }
 function prev() {
-  if (synth.position() > 3 || state.played.length < 2) {
-    synth.seek(0);
+  if (player.position() > 3 || state.played.length < 2) {
+    player.seek(0);
     return;
   }
   const back = state.played[state.played.length - 2];
@@ -487,12 +604,15 @@ function prev() {
 }
 
 function tick() {
-  const pos = synth.song ? synth.position() : 0;
+  const pos = state.current === null ? 0 : player.position();
+  const dur = player.duration();
   const seek = $("#seek");
+  seek.max = dur;
+  $("#t-dur").textContent = clock(dur);
   if (document.activeElement !== seek) seek.value = pos;
-  seek.style.setProperty("--fill", `${(pos / PREVIEW) * 100}%`);
+  seek.style.setProperty("--fill", `${(pos / dur) * 100}%`);
   $("#t-cur").textContent = clock(pos);
-  if (synth.playing && pos >= PREVIEW - 0.05) next();
+  if (player.mode === "synth" && synth.playing && pos >= PREVIEW - 0.05) next();
   requestAnimationFrame(tick);
 }
 
@@ -534,7 +654,7 @@ document.addEventListener("keydown", (e) => {
 $("#btn-play").addEventListener("click", togglePlay);
 $("#btn-next").addEventListener("click", next);
 $("#btn-prev").addEventListener("click", prev);
-$("#seek").addEventListener("input", (e) => synth.seek(Number(e.target.value)));
+$("#seek").addEventListener("input", (e) => player.seek(Number(e.target.value)));
 $("#volume").addEventListener("input", (e) => {
   synth.setVolume(Number(e.target.value));
   e.target.style.setProperty("--fill", `${e.target.value * 100}%`);
@@ -556,6 +676,7 @@ async function start() {
     const m = health.model || {};
     const chip = $("#model-chip");
     catalogSize = Number(m.catalog_size ?? 0);
+    if (m.dataset) datasetName = m.dataset;
     chip.textContent = `${m.model ?? "item kNN"} · catalog ${Number(m.catalog_size ?? 0).toLocaleString("vi-VN")} bài`;
     if (m.demo) {
       chip.textContent += " · MÔ HÌNH DEMO trên dữ liệu tổng hợp";
