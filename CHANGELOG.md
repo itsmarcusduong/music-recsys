@@ -15,6 +15,14 @@ versions follow SemVer.
   ADR-0006 accepted: the last 8 GiB of the ListenBrainz spark dump 2789 (105.7 M listens, 53,645
   users, 2026-08-31 to 2026-11-15) read by HTTP range; licence CC0 checked in the archives
   (`results/m7_data_probe.json`, Actions run 49398492077).
+- M7 protocol (#36): replicate K50-30d vs P-7d on the pinned ListenBrainz slice, test run once,
+  three pre-stated outcomes. M7 runner (#38): `read_spark_listens` (MBID-else-MSID item key, dense
+  ids), `drop_exact_duplicates`, `scripts/run_m7_replication.py` reusing the M3/M4 code, eval job
+  `m7-replication`.
+- M7 result (#38, `results/m7_listenbrainz.json`, Actions run 49489827793): on the ListenBrainz test
+  day K50-30d 0.0121 vs P-7d 0.0004 NDCG@10, Δ +0.0118 [+0.0109, +0.0126]: **replicated**. Catalog
+  20,000 items after the first run (49480863138) exceeded the 60-minute budget, as the protocol
+  prescribes.
 
 ## [1.0.0] - 2026-12-11
 
