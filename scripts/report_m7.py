@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 RESULTS = Path(__file__).parents[1] / "results" / "m7_listenbrainz.json"
+SERVICE = Path(__file__).parents[1] / "results" / "m7_service.json"
 LABELS = {
     "P-7d": "popularity, last 7 days",
     "K50-30d": "item kNN K = 50, last 30 days only",
@@ -92,9 +93,37 @@ def readme_tables(r: dict) -> list[str]:
     return ["\n".join(rows)]
 
 
+def service_table(r: dict) -> str:
+    """ListenBrainz artifact for the web player, from results/m7_service.json."""
+    g, a, s, lat = r["parity_gate"], r["artifact"], r["spotify_links"], r["latency"]
+    u = lat["known_user_ms"]
+    dumps = s["incremental_dumps"]
+    return "\n".join(
+        [
+            "| Measure | Value |",
+            "|---|---|",
+            f"| Parity: M7 test NDCG@10 / serving code | {g['expected_m7_test_ndcg_at_10']:.9f} / "
+            f"{g['observed']:.9f} ({'passed' if g['passed'] else 'FAILED'}) |",
+            f"| Model file | {a['bytes'] / 2**20:.1f} MiB, {a['users']:,} users, "
+            f"{a['catalog_size']:,} tracks, {a['items_with_title']:,} with a title |",
+            f"| Spotify links read | {len(dumps)} incremental dumps, "
+            f"{sum(x['listens'] for x in dumps):,} JSON listens |",
+            f"| Catalog tracks with a Spotify link | {s['catalog_items_with_link']:,} "
+            f"({s['catalog_share_with_link']:.1%}) |",
+            f"| Last-30-day catalog listens on linked tracks | "
+            f"{s['last_30d_catalog_listens_on_linked_items']:.1%} |",
+            f"| Known user, k = 10 (n = {u['n']}) | p50 {u['p50']:.1f} ms, p95 {u['p95']:.1f} ms |",
+            f"| Known users answered by a fallback | {lat['known_user_fallback_share']:.1%} |",
+        ]
+    )
+
+
 def main(argv: list[str]) -> int:
     r = json.loads(RESULTS.read_text(encoding="utf-8"))
-    print("\n\n".join(readme_tables(r) if "--readme" in argv else tables(r)))
+    out = readme_tables(r) if "--readme" in argv else tables(r)
+    if SERVICE.exists():
+        out.append(service_table(json.loads(SERVICE.read_text(encoding="utf-8"))))
+    print("\n\n".join(out))
     return 0
 
 

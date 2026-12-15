@@ -120,7 +120,10 @@ h1, h2, h3 { margin: 0; }
 .search-box button { padding: 0 20px; border-radius: 999px; background: var(--text); color: #000; font-weight: 700; }
 
 /* queue panel */
-.now-card { margin-bottom: 18px; }
+.now-card { margin-bottom: 12px; }
+.spotify-slot { margin-bottom: 18px; border-radius: 12px; overflow: hidden; min-height: 152px; }
+.spotify-slot[hidden] { display: none; }
+.link-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
 .now-card .cover { --size: 288px; width: 100%; aspect-ratio: 1; border-radius: var(--radius); }
 .now-title { font-size: 20px; font-weight: 800; margin-top: 12px; }
 .now-sub { color: var(--muted); font-size: 13px; }

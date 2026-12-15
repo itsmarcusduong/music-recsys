@@ -19,6 +19,7 @@ from music_recsys.listenbrainz import (
 )
 
 SID = "5fEjp2F0Sqr9fMuLSaDqz0"
+U1, U2, U3 = (f"{n:08x}-1111-2222-3333-444455556666" for n in (1, 2, 3))
 
 
 def listen(user, t, track="a", artist="x", **info):
@@ -277,3 +278,45 @@ def test_read_spark_listens_keys_and_dedup():
     u, i, t, removed = drop_exact_duplicates(out["uid"], out["item"], out["ts"])
     assert removed == 1 and t.tolist() == [10, 20, 30, 40]
     assert np.all(np.diff(t) >= 0)
+
+
+def test_read_spark_listens_meta():
+    from music_recsys.listenbrainz import read_spark_listens
+
+    t = pa.table(
+        {
+            "listened_at": pa.array([1, 2, 3], type=pa.timestamp("s")),
+            "user_id": [1, 2, 1],
+            "recording_mbid": ["m1", None, "m1"],
+            "recording_msid": [U1, U2, U3],
+            "recording_name": ["Song", "Other", "Song (live)"],
+            "artist_name": ["A", "B", "A"],
+        }
+    )
+    out = read_spark_listens(_spark_tar([t, t]), collect_meta=True)
+    assert out["keys"] == ["m1", U2]
+    from music_recsys.listenbrainz import catalog_metadata, msid_key
+
+    meta = catalog_metadata([1, 0], out)  # catalog order: item 1 first
+    assert meta["title"] == ["Other", "Song"] and meta["artist"] == ["B", "A"]
+    assert meta["msid_pos"] == {msid_key(U1): 1, msid_key(U2): 0, msid_key(U3): 1}
+    only = catalog_metadata([1], out)
+    assert only["title"] == ["Other"] and only["msid_pos"] == {msid_key(U2): 0}
+
+
+def test_spotify_by_msid():
+    from music_recsys.listenbrainz import msid_key, spotify_by_msid
+
+    a, b = "A" * 22, "B" * 22
+    url = lambda s: f"https://open.spotify.com/track/{s}"  # noqa: E731
+    xs = [
+        {"recording_msid": U1, "track_metadata": {"additional_info": {"spotify_id": url(a)}}},
+        {"recording_msid": U1, "track_metadata": {"additional_info": {"spotify_id": url(b)}}},
+        {"recording_msid": U1, "track_metadata": {"additional_info": {"origin_url": url(b)}}},
+        {"recording_msid": U2, "track_metadata": {"additional_info": {}}},
+        {"recording_msid": U3, "track_metadata": {"additional_info": {"spotify_id": url(a)}}},
+    ]
+    assert spotify_by_msid(xs) == {msid_key(U1): b, msid_key(U3): a}
+    assert spotify_by_msid(xs, wanted={msid_key(U3)}) == {msid_key(U3): a}
+    assert msid_key(U1) != msid_key(U2) and msid_key("not-a-uuid") == 0
+    assert msid_key("ffffffff-ffff-ffff-0000-000000000000") == -1

@@ -27,9 +27,17 @@ class KnnArtifact:
     seen_ptr: np.ndarray
     seen_cols: np.ndarray  # catalog positions ever listened to positively (excluded)
     meta: dict
+    # optional, aligned with ``catalog`` (ListenBrainz, ADR-0006); empty string = unknown
+    item_title: np.ndarray | None = None
+    item_artist: np.ndarray | None = None
+    item_spotify: np.ndarray | None = None
 
     def save(self, path: str | Path) -> None:
-        arrays = {k: v for k, v in self.__dict__.items() if k != "meta"}
+        arrays = {
+            k: v
+            for k, v in self.__dict__.items()
+            if k != "meta" and not k.startswith("_") and v is not None
+        }
         np.savez_compressed(path, meta=np.array(json.dumps(self.meta)), **arrays)
 
     @classmethod
@@ -88,6 +96,22 @@ class KnnArtifact:
         s = self.scores(profile)
         top = self._rank(s, profile, k)
         return [(int(self.catalog[c]), float(s[c])) for c in top], False
+
+    def item_info(self, item_id: int) -> dict:
+        """Title, artist and Spotify track id of a catalog track; empty when not stored."""
+        if self.item_title is None:
+            return {}
+        pos = self.__dict__.get("_pos")
+        if pos is None:
+            pos = self.__dict__["_pos"] = {int(i): p for p, i in enumerate(self.catalog)}
+        p = pos.get(int(item_id))
+        if p is None:
+            return {}
+        out = {"title": str(self.item_title[p]), "artist": str(self.item_artist[p])}
+        sid = str(self.item_spotify[p]) if self.item_spotify is not None else ""
+        if sid:
+            out["spotify_id"] = sid
+        return out
 
     def popular(self, k: int = 10) -> list[tuple[int, float]]:
         """The fallback list (7-day popularity), for browsing."""

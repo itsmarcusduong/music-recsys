@@ -13,7 +13,7 @@ on:
         description: Experiment to run
         required: true
         type: choice
-        options: [m2-legacy, m3-probe, m3-baselines, m4-data, m4-recency, m5-service, m7-probe, m7-replication]
+        options: [m2-legacy, m3-probe, m3-baselines, m4-data, m4-recency, m5-service, m7-probe, m7-replication, m7-service]
 
 permissions:
   contents: write
@@ -25,7 +25,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 60 minutes per experiment (protocols); m7-service downloads the slice and the link dumps
+    timeout-minutes: ${{ contains(inputs.job || github.ref_name, 'm7-service') && 150 || 60 }}
     env:
       JOB: ${{ inputs.job || github.ref_name }}
     steps:
@@ -63,6 +64,9 @@ jobs:
             m7-replication) echo 'extra=yambda,listenbrainz' >> "$GITHUB_OUTPUT"
                        echo 'cmd=python scripts/run_m7_replication.py --catalog 20000' >> "$GITHUB_OUTPUT"
                        echo 'out=results/m7_listenbrainz.json' >> "$GITHUB_OUTPUT" ;;
+            m7-service) echo 'extra=yambda,listenbrainz,serve' >> "$GITHUB_OUTPUT"
+                       echo 'cmd=python scripts/run_m7_service.py' >> "$GITHUB_OUTPUT"
+                       echo 'out=results/m7_service.json' >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown job '$JOB'"; exit 1 ;;
           esac
       - name: Install

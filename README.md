@@ -161,10 +161,33 @@ no number in this README comes from it.
 
 *Screenshot with the synthetic demo model (`scripts/make_demo_artifact.py`), not the Yambda model.*
 
+#### With real titles: the ListenBrainz model
+The K50-30d model evaluated on ListenBrainz in M7 can be served instead, with track titles,
+artists and, where ListenBrainz listens carry one, a Spotify track id: linked tracks play through
+Spotify's embedded player (a preview, or the full track for a signed-in Spotify user), the others
+keep the illustrative clip ([protocol](docs/protocols/m7_service.md),
+[results file](results/m7_service.json)):
+
+| Measure | Value |
+|---|---|
+| Parity: M7 test NDCG@10 / serving code | 0.012116062 / 0.012116062 (passed) |
+| Model file | 26.5 MiB, 53,645 users, 20,000 tracks, 20,000 with a title |
+| Spotify links read | 30 incremental dumps, 256,131,424 JSON listens |
+| Catalog tracks with a Spotify link | 18,190 (91.0%) |
+| Last-30-day catalog listens on linked tracks | 91.9% |
+| Known user, k = 10 (n = 1000) | p50 1.7 ms, p95 2.5 ms |
+| Known users answered by a fallback | 19.1% |
+
+The file is `models/knn30d_listenbrainz.npz` in the Artifacts of Actions run 49544420723; start the
+service with `MUSIC_RECSYS_MODEL=models/knn30d_listenbrainz.npz`. Links come from the listens'
+own `spotify_id` or Spotify `origin_url`, joined by `recording_msid`; no track was checked by hand.
+The 19.1% fallback share is users with no listens in the last 30 days of the 75-day slice.
+
 Without Docker: `pip install -e ".[serve]"`, then
 `MUSIC_RECSYS_MODEL=models/knn30d.npz uvicorn music_recsys.api:app` (PowerShell:
 `$env:MUSIC_RECSYS_MODEL="models\knn30d.npz"; uvicorn music_recsys.api:app`). Read-only endpoints
-used by the page: `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`.
+used by the page: `GET /popular`, `GET /users/sample`, `GET /users/{id}/history`,
+`GET /items/{id}`.
 
 ## Project layout
 
