@@ -25,7 +25,7 @@ def _synthetic_tar(path: Path, t_max: int) -> dict:
     ts = np.sort(t_max - rng.integers(0, 40 * 86_400, n))
     ts[-1] = t_max
     mbid = np.where(items % 5 == 0, None, np.char.add("m", items.astype(str))).tolist()
-    msid = np.char.add("s", items.astype(str)).tolist()
+    msid = [f"{i:08x}-0000-0000-0000-000000000000" for i in items.tolist()]
     tables = []
     for part in np.array_split(np.arange(n), 3):
         tables.append(

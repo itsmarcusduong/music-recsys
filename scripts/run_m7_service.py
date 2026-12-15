@@ -9,6 +9,7 @@ models/knn30d_listenbrainz.npz (a workflow artifact, never committed).
 from __future__ import annotations
 
 import argparse
+import gc
 import importlib.util
 import json
 import os
@@ -54,7 +55,7 @@ TOLERANCE = 5e-5
 def load_with_meta(source: str):
     with m7.open_source(source) as f:
         d = read_spark_listens(f, log=m3.log, collect_meta=True)
-    uid, item, ts = d["uid"], d["item"], d["ts"]
+    uid, item, ts = d.pop("uid"), d.pop("item"), d.pop("ts")  # d keeps only the metadata
     observed = {
         "files": len(d["files"]),
         "rows": d["rows"],
@@ -62,12 +63,15 @@ def load_with_meta(source: str):
         "last": m7.iso(ts.max()) if len(ts) else None,
     }
     gate = {"expected": m7.GATE, "observed": observed, "passed": observed == m7.GATE}
-    uid, item, ts, removed = drop_exact_duplicates(uid, item, ts)
+    uid, item, ts, _ = drop_exact_duplicates(uid, item, ts)
     keep = ts <= m7.T_MAX
+    uid, item, ts = uid[keep], item[keep], ts[keep]
+    del keep
+    m3.log(f"loaded {len(ts):,} positives")
     return (
-        uid[keep].astype(np.int64),
-        item[keep].astype(np.int64),
-        ts[keep].astype(np.int64),
+        uid.astype(np.int64),
+        item.astype(np.int64),
+        ts,
         d,
         gate,
     )
@@ -180,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             "details": p,
         }
         m3.log(f"parity {gate}")
+        gc.collect()
     result["parity_gate"] = gate
     result["status"] = "OK" if gate["passed"] else "FAILED"
     if gate["passed"]:

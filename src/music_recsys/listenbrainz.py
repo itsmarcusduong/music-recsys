@@ -70,6 +70,22 @@ def json_shape(value: Any, depth: int = 4) -> Any:
     return type(value).__name__
 
 
+def msid_key(msid: Any) -> int:
+    """64-bit integer key of a ``recording_msid`` (a UUID): its first 16 hex digits.
+
+    Keeps millions of msids as an int64 array instead of Python strings; a collision needs two
+    UUIDs sharing 64 bits, which is negligible at this scale.
+    """
+    if not isinstance(msid, str):
+        return 0
+    h = msid.replace("-", "")[:16]
+    try:
+        v = int(h, 16)
+    except ValueError:
+        return 0
+    return v - (1 << 64) if v >= 1 << 63 else v
+
+
 def listen_user(listen: dict) -> Any:
     return listen.get("user_id", listen.get("user_name"))
 
@@ -396,7 +412,9 @@ def read_spark_listens(
             ms = pc.dictionary_encode(t["recording_msid"].cast(pa.string()).combine_chunks())
             _, mfirst = np.unique(ms.indices.to_numpy(zero_copy_only=False), return_index=True)
             msid_items.append(item[mfirst].astype(np.int32))
-            msids.append(ms.dictionary)
+            msids.append(
+                np.fromiter((msid_key(x) for x in ms.dictionary.to_pylist()), dtype=np.int64)
+            )
         files.append(m.name)
         log(f"{m.name}: {len(ts):,} rows, {len(items):,} items so far")
 
@@ -426,7 +444,7 @@ def read_spark_listens(
                 if meta_artists
                 else pa.array([], pa.string()),
                 "msid_items": np.concatenate(msid_items) if msid_items else np.empty(0, np.int32),
-                "msids": pa.concat_arrays(msids) if msids else pa.array([], pa.string()),
+                "msids": np.concatenate(msids) if msids else np.empty(0, np.int64),
             }
             if collect_meta
             else {}
@@ -451,15 +469,18 @@ def drop_exact_duplicates(uid, item, ts) -> tuple:
 def spotify_by_msid(
     listens: Iterable[dict], wanted: set[str] | None = None, counts: dict | None = None
 ) -> dict[str, str]:
-    """``recording_msid -> Spotify track id`` from JSON listens; the most frequent id wins.
+    """``msid_key(recording_msid) -> Spotify track id`` from JSON listens; most frequent wins.
 
     Only msids in ``wanted`` are kept when it is given (to bound memory). Pass the same
     ``counts`` dict over several calls to accumulate across dumps.
     """
     counts = {} if counts is None else counts
     for x in listens:
-        msid = x.get("recording_msid")
-        if not msid or (wanted is not None and msid not in wanted):
+        raw = x.get("recording_msid")
+        if not raw:
+            continue
+        msid = msid_key(raw)
+        if wanted is not None and msid not in wanted:
             continue
         sid = listen_spotify_id(x)
         if sid:
@@ -471,7 +492,7 @@ def catalog_metadata(catalog: Any, d: dict) -> dict:
     """Titles, artists and msids of catalog items (from ``read_spark_listens(collect_meta=True)``).
 
     Returns ``title`` and ``artist`` lists aligned with ``catalog`` (first seen values) and a map
-    ``recording_msid -> catalog position`` restricted to the catalog.
+    ``msid_key(recording_msid) -> catalog position`` restricted to the catalog.
     """
     import numpy as np
 
@@ -492,8 +513,5 @@ def catalog_metadata(catalog: Any, d: dict) -> dict:
         titles[p], artists[p] = t or "", a or ""
     mi = d["msid_items"]
     keep = np.flatnonzero(pos[mi] >= 0)
-    msid_pos = {
-        m: int(pos[mi[r]])
-        for r, m in zip(keep.tolist(), d["msids"].take(keep).to_pylist(), strict=True)
-    }
+    msid_pos = {int(d["msids"][r]): int(pos[mi[r]]) for r in keep.tolist()}
     return {"title": titles, "artist": artists, "msid_pos": msid_pos}
