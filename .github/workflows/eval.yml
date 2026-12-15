@@ -61,7 +61,7 @@ jobs:
                        echo 'cmd=python scripts/probe_listenbrainz.py' >> "$GITHUB_OUTPUT"
                        echo 'out=results/m7_data_probe.json' >> "$GITHUB_OUTPUT" ;;
             m7-replication) echo 'extra=yambda,listenbrainz' >> "$GITHUB_OUTPUT"
-                       echo 'cmd=python scripts/run_m7_replication.py' >> "$GITHUB_OUTPUT"
+                       echo 'cmd=python scripts/run_m7_replication.py --catalog 20000' >> "$GITHUB_OUTPUT"
                        echo 'out=results/m7_listenbrainz.json' >> "$GITHUB_OUTPUT" ;;
             *) echo "::error::unknown job '$JOB'"; exit 1 ;;
           esac
