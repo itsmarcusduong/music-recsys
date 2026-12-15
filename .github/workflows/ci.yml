@@ -52,6 +52,9 @@ jobs:
           curl -sf "localhost:8000/users/1/recommendations?k=5" | grep -q '"items"'
           curl -sf localhost:8000/ | grep -q "/static/app.js"
           curl -sf localhost:8000/static/app.js > /dev/null
+          curl -sf -c jar -H 'Content-Type: application/json' -d '{"username":"ci_user","password":"ci-password"}' localhost:8000/auth/register | grep -q '"username":"ci_user"'
+          curl -sf -b jar -H 'Content-Type: application/json' -d '{"recent_items":[],"k":5}' localhost:8000/me/recommendations | grep -q '"items"'
+          curl -sf "localhost:8000/charts?k=5" | grep -q '"week"'
           curl -sf "localhost:8000/popular?k=3" | grep -q '"fallback":true'
           docker logs api
       - name: Image size

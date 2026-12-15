@@ -1,5 +1,5 @@
-// Web player demo for music-recsys (ADR-0005). Calls only the service API.
-// Yambda tracks are anonymous ids with no audio: covers and sound are generated from the id.
+// Web player for music-recsys (ADR-0005, ADR-0007). Calls only the service API.
+// Covers are generated from the track id; tracks without a Spotify link play an illustrative clip.
 
 const $ = (s) => document.querySelector(s);
 const PREVIEW = 30; // seconds of illustrative audio per track
@@ -8,21 +8,33 @@ const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
 // ---------- API ----------
-async function get(path) {
-  const r = await fetch(path);
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return keep(await r.json());
+class HttpError extends Error {
+  constructor(status, detail) {
+    super(detail || `HTTP ${status}`);
+    this.status = status;
+  }
 }
+async function call(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let detail = "";
+    try {
+      detail = (await r.json()).detail;
+    } catch {
+      /* no JSON body */
+    }
+    throw new HttpError(r.status, typeof detail === "string" ? detail : `${path}: ${r.status}`);
+  }
+  return r.status === 204 ? {} : keep(await r.json());
+}
+const get = (path) => call(path);
 function keep(j) {
-  remember(j.items);
-  remember(j.tracks);
+  if (Array.isArray(j)) return j;
+  for (const key of ["items", "tracks", "week", "period", "recent", "liked", "disliked"]) remember(j[key]);
+  if (j.item_id !== undefined) remember([j]);
   return j;
 }
-async function post(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return keep(await r.json());
-}
+const post = (path, body) => call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
 
 // ---------- deterministic randomness from the track id ----------
 function hash(n) {
@@ -60,7 +72,7 @@ function cover(id, cls = "") {
 }
 const info = new Map(); // item id -> {title, artist, spotify_id} when the model stores them
 function remember(items) {
-  for (const it of items || []) if (it.title) info.set(it.item_id, { title: it.title, artist: it.artist, spotify_id: it.spotify_id });
+  for (const it of Array.isArray(items) ? items : []) if (it?.title) info.set(it.item_id, { title: it.title, artist: it.artist, spotify_id: it.spotify_id });
   return items;
 }
 const title = (id) => info.get(id)?.title || `Bài #${id}`;
@@ -266,7 +278,7 @@ function onSpotifyUpdate(e) {
   }
   if (spot.started && d.isPaused && d.duration > 0 && d.position >= d.duration - 800) {
     spot.started = false;
-    next();
+    next(true);
   }
   setPlayIcons();
 }
@@ -354,210 +366,433 @@ const player = {
 };
 
 // ---------- state ----------
+// mode: "account" (signed in, feedback stored on the server), "listener" (plays as a dataset
+// listener), "guest" (new listener with no history). Only "account" sends feedback to the server.
 const synth = new Synth();
 const state = {
+  mode: "guest",
+  me: null,
   user: null,
   history: [],
   historyTotal: 0,
   played: [],
   current: null,
+  logged: false, // the current track's play or skip is recorded
   queue: [],
   queueFallback: true,
   view: "home",
-  liked: new Set(loadLiked()),
+  chartTab: "week",
+  libTab: "liked",
+  liked: new Set(),
+  disliked: new Set(),
+  hasMeta: false,
+  meta: {},
 };
-function loadLiked() {
+const LOCAL = { liked: "music-recsys-liked", disliked: "music-recsys-hidden" };
+function loadLocal(key) {
   try {
-    return JSON.parse(localStorage.getItem("music-recsys-liked") || "[]");
+    return JSON.parse(localStorage.getItem(key) || "[]");
   } catch {
     return [];
   }
 }
-function saveLiked() {
+function saveLocal() {
+  if (state.mode === "account") return;
   try {
-    localStorage.setItem("music-recsys-liked", JSON.stringify([...state.liked]));
+    localStorage.setItem(LOCAL.liked, JSON.stringify([...state.liked]));
+    localStorage.setItem(LOCAL.disliked, JSON.stringify([...state.disliked]));
   } catch {
-    /* storage unavailable: likes stay for this visit */
+    /* storage unavailable: kept for this visit */
   }
 }
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, undo) {
   const el = $("#toast");
-  el.textContent = msg;
+  el.innerHTML = `${esc(msg)}${undo ? ` <button class="toast-undo" data-undo="${undo}">Hoàn tác</button>` : ""}`;
   el.classList.add("show");
+  el.style.pointerEvents = undo ? "auto" : "none";
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  toastTimer = setTimeout(() => el.classList.remove("show"), undo ? 4500 : 1800);
+}
+const fail = (e) => toast(`Lỗi: ${e.message}`);
+
+// ---------- feedback (ADR-0007, decision 4) ----------
+async function sendEvent(id, kind) {
+  if (state.mode !== "account") return;
+  try {
+    await post("/me/events", { item_id: id, kind });
+  } catch (e) {
+    if (e.status === 401) return signedOut();
+    fail(e);
+  }
+}
+async function toggleLike(id) {
+  const on = !state.liked.has(id);
+  if (on) {
+    state.liked.add(id);
+    state.disliked.delete(id);
+  } else state.liked.delete(id);
+  saveLocal();
+  document.querySelectorAll(`[data-like="${id}"]`).forEach((b) => b.classList.toggle("on", on));
+  toast(on ? `Đã thích ${title(id)}` : `Đã bỏ thích ${title(id)}`);
+  await sendEvent(id, on ? "like" : "unlike");
+  afterFeedback();
+}
+async function hide(id) {
+  state.disliked.add(id);
+  state.liked.delete(id);
+  saveLocal();
+  state.queue = state.queue.filter((it) => it.item_id !== id);
+  renderQueue();
+  if (state.view !== "library")
+    document.querySelectorAll(`.view .card[data-open="${id}"], .view .track-row[data-play="${id}"], #history .track-row[data-play="${id}"]`).forEach((el) => (el.closest("li") || el).remove());
+  toast(`Đã ẩn ${title(id)}: sẽ không gợi ý lại`, id);
+  if (state.current === id) {
+    state.logged = true; // hidden, not played or skipped
+    next();
+  }
+  await sendEvent(id, "dislike");
+  afterFeedback();
+}
+async function unhide(id) {
+  state.disliked.delete(id);
+  saveLocal();
+  toast(`Đã hiện lại ${title(id)}`);
+  await sendEvent(id, "undislike");
+  afterFeedback();
+}
+function afterFeedback() {
+  refreshQueue().catch(fail);
+  if (state.view === "library") renderLibrary();
+  refreshStats();
+}
+function logPlay(kind) {
+  if (state.logged || state.current === null) return;
+  state.logged = true;
+  sendEvent(state.current, kind).then(() => kind === "play" && refreshHistory());
 }
 
 // ---------- rendering helpers ----------
+const reason = (it) => (it.because_id != null ? `Vì bạn đã nghe ${it.because_title || title(it.because_id)}` : "");
 function card(item, sub) {
-  const on = item.item_id === state.current;
-  return `<div class="card${on ? " playing" : ""}" data-open="${item.item_id}" role="button" tabindex="0">
-    ${cover(item.item_id)}
-    <button class="fab" data-play="${item.item_id}" aria-label="Phát ${esc(title(item.item_id))}"><span class="ico ${on && player.playing ? "ico-pause" : "ico-play"}"></span></button>
-    <div class="card-title">${esc(title(item.item_id))}</div>
-    <div class="card-sub">${esc(artistOf(item.item_id) || sub(item))}</div>
+  const id = item.item_id;
+  const on = id === state.current;
+  const why = sub === undefined ? reason(item) : sub;
+  return `<div class="card${on ? " playing" : ""}" data-open="${id}" role="button" tabindex="0">
+    ${cover(id)}
+    <button class="fab" data-play="${id}" aria-label="Phát ${esc(title(id))}"><span class="ico ${on && player.playing ? "ico-pause" : "ico-play"}"></span></button>
+    <div class="card-title">${esc(title(id))}</div>
+    <div class="card-sub">${esc(artistOf(id) || "")}</div>
+    ${why ? `<div class="card-why">${esc(why)}</div>` : ""}
   </div>`;
 }
-function row(item, i, sub) {
+function row(item, i, opts = {}) {
   const id = item.item_id;
   const liked = state.liked.has(id);
+  const sub = opts.sub ?? (reason(item) || artistOf(id));
+  const extra = opts.unhide
+    ? `<button class="pill-btn" data-unhide="${id}">Hiện lại</button>`
+    : `<button class="hide-btn" data-hide="${id}" aria-label="Không quan tâm" title="Không quan tâm"><span class="ico ico-ban"></span></button>`;
   return `<li><div class="track-row${id === state.current ? " playing" : ""}" data-play="${id}" role="button" tabindex="0">
     <span class="t-num">${i === undefined ? "" : i + 1}</span>
     ${cover(id, i === undefined ? "xs" : "sm")}
-    <span><div class="t-title">${esc(title(id))}${hasLink(id) ? ' <span class="link-dot" title="Có link Spotify"></span>' : ""}</div><div class="t-sub">${esc(artistOf(id) || sub(item))}</div></span>
-    <span class="t-score">${item.score ? fmt(item.score) : ""}</span>
+    <span><div class="t-title">${esc(title(id))}${hasLink(id) ? ' <span class="link-dot" title="Có link Spotify"></span>' : ""}</div><div class="t-sub">${esc(opts.artistLine ? artistOf(id) : sub)}</div></span>
+    ${extra}
     <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>
   </div></li>`;
 }
-const scoreSub = (it) => (it.score > 0 ? `Điểm kNN ${fmt(it.score)}` : "Phổ biến 7 ngày qua");
-const reasonSub = (it) => (it.score > 0 ? "Gợi ý item kNN" : "Phổ biến 7 ngày qua");
-let catalogSize = 0;
-let datasetName = "Yambda";
-function section(head, sub, body) {
-  return `<section class="section"><div class="section-head"><h2>${head}</h2></div>${sub ? `<p class="section-sub">${sub}</p>` : ""}${body}</section>`;
+function section(head, sub, body, more) {
+  return `<section class="section"><div class="section-head"><h2>${head}</h2>${more || ""}</div>${sub ? `<p class="section-sub">${sub}</p>` : ""}${body}</section>`;
 }
-const grid = (items, sub) => (items.length ? `<div class="grid">${items.map((it) => card(it, sub)).join("")}</div>` : `<p class="empty">Không có bài nào.</p>`);
+const visible = (items) => items.filter((it) => !state.disliked.has(it.item_id));
+const grid = (items, sub) => {
+  const xs = visible(items);
+  return xs.length ? `<div class="grid">${xs.map((it) => card(it, sub)).join("")}</div>` : `<p class="empty">Không có bài nào.</p>`;
+};
+const list = (items, opts) => {
+  const xs = opts?.unhide ? items : visible(items);
+  return xs.length ? `<ol class="track-list">${xs.map((it, i) => row(it, opts?.numbered === false ? undefined : i, opts)).join("")}</ol>` : `<p class="empty">${opts?.empty ?? "Không có bài nào."}</p>`;
+};
+const artistChip = (a, sub) =>
+  `<button class="artist-chip" data-artist="${esc(a.artist)}">${cover(a.top_item, "xs")}<span><span class="t-title">${esc(a.artist)}</span><span class="t-sub">${esc(sub)}</span></span></button>`;
+function setHero(color) {
+  $("#main").style.setProperty("--hero", color);
+}
+
+// ---------- recommendations for the current mode ----------
+function sessionSeeds() {
+  return [...new Set([...state.played].reverse())].slice(0, 10);
+}
+async function recommend(k, extraSeeds = []) {
+  if (state.mode === "account") {
+    const res = await post("/me/recommendations", { recent_items: [...extraSeeds, ...sessionSeeds()], k: k + state.disliked.size });
+    return { ...res, items: visible(res.items).slice(0, k) };
+  }
+  const seeds = [...new Set([...extraSeeds, ...sessionSeeds(), ...state.history.slice(0, 40)])];
+  let res;
+  if (state.mode === "listener" && !extraSeeds.length && !state.played.length) res = await get(`/users/${state.user}/recommendations?k=${k + state.disliked.size}`);
+  else if (seeds.length) res = await post("/recommendations", { recent_items: seeds, k: k + state.disliked.size });
+  else res = await get(`/popular?k=${k + state.disliked.size}`);
+  return { ...res, items: visible(res.items).slice(0, k) };
+}
 
 // ---------- views ----------
 async function renderHome() {
-  $("#main").style.setProperty("--hero", "#1f3b2b");
-  const jobs = [state.user !== null ? get(`/users/${state.user}/recommendations?k=12`) : get("/popular?k=12"), get("/popular?k=12")];
+  setHero("#1f3b2b");
   const last = state.played.at(-1);
-  if (last !== undefined) jobs.push(post("/recommendations", { recent_items: [last], k: 6 }));
-  const [mine, pop, because] = await Promise.all(jobs);
+  const jobs = [recommend(12), get("/charts?k=12")];
+  if (last !== undefined) jobs.push(post("/recommendations", { recent_items: [last], k: 12 }));
+  const [mine, charts, because] = await Promise.all(jobs);
   if (state.view !== "home") return;
-  let html = "";
-  const who = state.user !== null ? `người nghe #${state.user}` : "khách";
-  html += section(
-    mine.fallback ? "Phổ biến cho bạn" : "Dành cho bạn",
-    mine.fallback
-      ? `${who[0].toUpperCase() + who.slice(1)} chưa có lượt nghe trong 30 ngày: danh sách phổ biến (fallback).`
-      : `Item kNN (cosine, K = 50) trên ${state.historyTotal} bài ${who} nghe trong 30 ngày; bài đã nghe bị loại.`,
-    grid(mine.items, scoreSub),
+  const fresh = mine.fallback;
+  let html = section(
+    fresh ? "Bắt đầu từ những bài đang thịnh hành" : "Dành cho bạn",
+    fresh
+      ? state.mode === "account"
+        ? "Nghe, thích hoặc chọn nghệ sĩ để nhận gợi ý riêng."
+        : "Chưa có lịch sử nghe: đây là các bài đang thịnh hành."
+      : state.mode === "account"
+        ? "Dựa trên những bài bạn nghe, thích và nghệ sĩ bạn chọn."
+        : "Dựa trên những bài người nghe này nghe gần đây.",
+    grid(mine.items, fresh ? "" : undefined),
   );
-  if (because) html += section(`Vì bạn vừa nghe ${esc(title(last))}`, "Láng giềng gần nhất của bài vừa phát.", grid(because.items, scoreSub));
-  html += section("Phổ biến 7 ngày qua", "Danh sách dự phòng cho người dùng mới.", grid(pop.items, () => "Phổ biến 7 ngày qua"));
+  if (because) {
+    const xs = visible(because.items).filter((it) => it.item_id !== last).slice(0, 6);
+    html += section(`Vì bạn vừa nghe ${esc(title(last))}`, "Thường được nghe cùng bài này.", grid(xs, ""));
+  }
+  html += section("Thịnh hành tuần này", "", grid(charts.week.slice(0, 6), ""), `<button class="more" data-go="charts">Xem bảng xếp hạng</button>`);
+  if (charts.artists.length)
+    html += section("Nghệ sĩ nổi bật", "", `<div class="artist-grid">${charts.artists.slice(0, 8).map((a) => artistChip(a, `${a.tracks_in_top} bài trong top ${charts.weekly_top}`)).join("")}</div>`);
   if (state.played.length) {
-    const recent = [...new Set([...state.played].reverse())].slice(0, 12).map((id) => ({ item_id: id, score: 0 }));
-    html += section("Nghe lại trong phiên này", "", grid(recent, () => "Đã phát trong phiên"));
+    const recent = sessionSeeds().slice(0, 6).map((id) => ({ item_id: id, score: 0 }));
+    html += section("Nghe lại", "", grid(recent, ""));
   }
   $("#view").innerHTML = html;
 }
 
+async function renderCharts() {
+  setHero("#4a2a1f");
+  const c = await get("/charts?k=50");
+  if (state.view !== "charts") return;
+  const tabs = [
+    ["week", "Top tuần"],
+    ["period", "Top toàn kỳ"],
+    ["artists", "Nghệ sĩ"],
+  ];
+  const head = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab${state.chartTab === k ? " active" : ""}" data-chart="${k}">${l}</button>`).join("")}</div>`;
+  let body;
+  if (state.chartTab === "artists")
+    body = c.artists.length
+      ? `<p class="section-sub">Xếp theo số bài của nghệ sĩ trong top ${c.weekly_top} tuần này.</p><ol class="artist-list">${c.artists.map((a, i) => `<li><span class="t-num">${i + 1}</span>${artistChip(a, `${a.tracks_in_top} bài trong top ${c.weekly_top} · cao nhất #${a.best_rank}`)}</li>`).join("")}</ol>`
+      : `<p class="empty">Mô hình này không có tên nghệ sĩ.</p>`;
+  else {
+    const sub = state.chartTab === "week" ? "50 bài được nghe nhiều nhất 7 ngày qua." : "50 bài được nghe nhiều nhất trong toàn bộ khoảng dữ liệu.";
+    body = `<p class="section-sub">${sub}</p>${list(c[state.chartTab], { artistLine: true })}`;
+  }
+  $("#view").innerHTML = section("Bảng xếp hạng", "", head + body);
+}
+
+let searchTimer;
+function renderSearch() {
+  setHero("#2b2b3f");
+  $("#view").innerHTML = section(
+    "Tìm kiếm",
+    state.hasMeta ? "" : "Mô hình này chỉ có ID ẩn danh: tìm theo số ID của bài.",
+    `<form class="search-box" id="search-form"><input id="search-input" type="search" autocomplete="off" placeholder="${state.hasMeta ? "Tên bài hoặc nghệ sĩ" : "ID bài, ví dụ 12345"}" aria-label="Tìm kiếm"><button>Tìm</button></form><div id="search-results"></div>`,
+  );
+  const input = $("#search-input");
+  input.focus();
+  const run = () => runSearch(input.value.trim()).catch(fail);
+  input.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(run, 250);
+  });
+  $("#search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    run();
+  });
+  runSearch("").catch(fail);
+}
+async function runSearch(q) {
+  const out = $("#search-results");
+  if (!q) {
+    const c = await get("/charts?k=8");
+    if (state.view === "search" && !$("#search-input").value.trim()) out.innerHTML = section("Đang thịnh hành", "", grid(c.week, ""));
+    return;
+  }
+  let html = "";
+  if (/^\d+$/.test(q)) html += `<p><button class="pill-btn" data-open="${q}">Mở bài #${q}</button></p>`;
+  if (state.hasMeta) {
+    const r = await get(`/search?q=${encodeURIComponent(q)}&k=20`);
+    if (state.view !== "search" || $("#search-input").value.trim() !== q) return;
+    if (r.artists.length) html += section("Nghệ sĩ", "", `<div class="artist-grid">${r.artists.map((a) => artistChip(a, `${a.tracks} bài`)).join("")}</div>`);
+    html += section("Bài hát", "", list(r.tracks, { artistLine: true, empty: `Không tìm thấy “${esc(q)}”.` }));
+  }
+  out.innerHTML = html;
+}
+
+async function renderArtist(name) {
+  setHero("#203a4a");
+  const a = await get(`/artist?name=${encodeURIComponent(name)}&k=50`);
+  if (state.view !== "artist") return;
+  const first = visible(a.tracks)[0];
+  $("#view").innerHTML = `
+    <div class="hero">${cover(a.tracks[0]?.item_id ?? 0)}<div>
+      <div class="hero-kicker">Nghệ sĩ</div>
+      <h1>${esc(a.artist)}</h1>
+      <div class="hero-meta">${a.tracks.length} bài trong thư viện, xếp theo độ phổ biến</div>
+    </div></div>
+    <div class="actions">${first ? `<button class="big-play" data-play="${first.item_id}" aria-label="Phát"><span class="ico ico-play"></span></button>` : ""}</div>
+    ${section("Bài nổi bật", "", list(a.tracks, { artistLine: false, sub: "" }))}`;
+}
+
 async function renderTrack(id) {
-  const p = palette(id);
-  $("#main").style.setProperty("--hero", p.c1);
+  setHero(palette(id).c1);
   const [sim, self] = await Promise.all([post("/recommendations", { recent_items: [id], k: 10 }), get(`/items/${id}`)]);
-  remember([self]);
   if (state.view !== "track") return;
   const liked = state.liked.has(id);
   const playingThis = state.current === id && player.playing;
+  const artist = self.artist;
   $("#view").innerHTML = `
     <div class="hero">${cover(id)}<div>
       <div class="hero-kicker">Bài hát</div>
       <h1>${esc(title(id))}</h1>
-      <div class="hero-meta">${artistOf(id) ? `${esc(artistOf(id))} · ` : `ID ẩn danh của ${datasetName} · `}${sim.fallback ? "ngoài" : "trong"} catalog ${catalogSize.toLocaleString("vi-VN")} bài của mô hình · ${hasLink(id) ? "phát qua trình phát nhúng của Spotify" : `${PREVIEW} giây âm thanh minh họa`}</div>
+      <div class="hero-meta">${artist ? `<button class="link-btn inline" data-artist="${esc(artist)}">${esc(artist)}</button> · ` : ""}${hasLink(id) ? "phát qua Spotify" : `${PREVIEW} giây âm thanh minh họa`}</div>
     </div></div>
     <div class="actions">
       <button class="big-play" data-play="${id}" aria-label="Phát"><span class="ico ${playingThis ? "ico-pause" : "ico-play"}"></span></button>
       <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>
+      <button class="hide-btn" data-hide="${id}" aria-label="Không quan tâm" title="Không quan tâm"><span class="ico ico-ban"></span></button>
     </div>
-    ${section(
-      "Bài tương tự",
-      sim.fallback ? "Bài này không nằm trong catalog: hiển thị bài phổ biến (fallback)." : "10 láng giềng gần nhất theo cosine trên lượt nghe 30 ngày.",
-      `<ol class="track-list">${sim.items.map((it, i) => row(it, i, reasonSub)).join("")}</ol>`,
-    )}`;
+    ${section("Bài tương tự", sim.fallback ? "Chưa đủ dữ liệu về bài này: hiển thị bài đang thịnh hành." : "Thường được nghe cùng bài này.", list(sim.items, { artistLine: true }))}`;
 }
 
-function renderSearch() {
-  $("#main").style.setProperty("--hero", "#2b2b3f");
-  $("#view").innerHTML = `
-    ${section("Tìm bài theo ID", "Yambda chỉ có ID ẩn danh, nên tìm theo số ID của bài.", `
-      <form class="search-box" id="search-form"><input id="search-input" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: ${state.queue[0]?.item_id ?? 12345}" aria-label="ID bài"><button>Mở</button></form>`)}
-    <div id="search-hint"></div>`;
-  $("#search-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const id = parseInt($("#search-input").value, 10);
-    if (Number.isFinite(id) && id >= 0) go("track", id);
-  });
-  get("/popular?k=8").then((pop) => {
-    if (state.view === "search") $("#search-hint").innerHTML = section("Gợi ý để thử", "", grid(pop.items, () => "Phổ biến 7 ngày qua"));
-  });
+async function renderLibrary() {
+  setHero("#3b2a6b");
+  const tabs = [
+    ["liked", "Đã thích"],
+    ["recent", "Nghe gần đây"],
+    ["disliked", "Đã ẩn"],
+  ];
+  const head = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab${state.libTab === k ? " active" : ""}" data-lib="${k}">${l}</button>`).join("")}</div>`;
+  let lib;
+  if (state.mode === "account") lib = await get("/me/library?k=200");
+  else {
+    const ids = (s) => [...s].reverse().map((id) => ({ item_id: id, score: 0 }));
+    lib = { liked: ids(state.liked), disliked: ids(state.disliked), recent: sessionSeeds().map((id) => ({ item_id: id, score: 0 })) };
+    await Promise.all([...state.liked, ...state.disliked].filter((id) => !info.has(id)).slice(0, 50).map((id) => get(`/items/${id}`).catch(() => null)));
+  }
+  if (state.view !== "library") return;
+  const note = state.mode === "account" ? "Lưu trong tài khoản của bạn và được dùng để gợi ý." : "Chế độ khách: lưu trong trình duyệt này, chỉ dùng để lọc danh sách. Đăng nhập để lưu và cá nhân hóa.";
+  const t = state.libTab;
+  const empty = { liked: "Chưa có bài nào. Bấm trái tim ở một bài để lưu.", recent: "Chưa nghe bài nào.", disliked: "Chưa ẩn bài nào." }[t];
+  $("#view").innerHTML = section("Thư viện", note, head + list(lib[t], { artistLine: true, unhide: t === "disliked", empty }));
 }
 
-function renderLiked() {
-  $("#main").style.setProperty("--hero", "#3b2a6b");
-  const items = [...state.liked].reverse().map((id) => ({ item_id: id, score: 0 }));
-  $("#view").innerHTML = section(
-    "Bài đã thích",
-    "Lưu trong trình duyệt này; không gửi về máy chủ và không dùng để gợi ý.",
-    items.length ? `<ol class="track-list">${items.map((it, i) => row(it, i, () => "Đã thích")).join("")}</ol>` : `<p class="empty">Chưa có bài nào. Bấm biểu tượng trái tim ở một bài để lưu.</p>`,
-  );
-}
-
-let trackId = null;
-function go(view, id) {
+let detailId = null;
+function go(view, arg) {
   state.view = view;
-  if (view === "track") trackId = id;
+  if (view === "track" || view === "artist") detailId = arg;
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   $("#main").scrollTop = 0;
   rerender();
 }
 function rerender() {
   const v = state.view;
-  const done = v === "home" ? renderHome() : v === "track" ? renderTrack(trackId) : v === "search" ? renderSearch() : renderLiked();
-  Promise.resolve(done).catch((e) => toast(`Lỗi: ${e.message}`));
+  const views = { home: renderHome, charts: renderCharts, search: renderSearch, library: renderLibrary, track: () => renderTrack(detailId), artist: () => renderArtist(detailId) };
+  Promise.resolve((views[v] || renderHome)()).catch(fail);
 }
 
-// ---------- listener, history, queue ----------
+// ---------- modes, history, queue ----------
+function setModeUI() {
+  const acc = state.mode === "account";
+  $("#account-box").hidden = !acc;
+  $("#guest-box").hidden = acc;
+  if (acc) {
+    $("#account-name").textContent = state.me.username;
+    $("#avatar").textContent = state.me.username[0].toUpperCase();
+  }
+}
+async function refreshStats() {
+  if (state.mode !== "account") return;
+  try {
+    state.me = await get("/me");
+    $("#account-stats").textContent = `${state.me.plays} bài đã nghe · ${state.me.liked} đã thích`;
+  } catch (e) {
+    if (e.status === 401) signedOut();
+  }
+}
+async function refreshHistory() {
+  if (state.mode !== "account") return;
+  const lib = await get("/me/library?k=40");
+  state.history = lib.recent.map((it) => it.item_id);
+  renderHistory();
+  refreshStats();
+}
+function renderHistory() {
+  $("#history-count").textContent = state.historyTotal ? `· ${state.historyTotal}` : "";
+  $("#history").innerHTML = state.history.length
+    ? state.history.slice(0, 40).map((id) => row({ item_id: id, score: 0 }, undefined, { artistLine: true })).join("")
+    : `<li class="empty">Chưa có lượt nghe.</li>`;
+}
+async function enterAccount(me) {
+  state.mode = "account";
+  state.me = me;
+  state.user = null;
+  state.played = [];
+  const lib = await get("/me/library?k=500");
+  state.liked = new Set(lib.liked.map((it) => it.item_id));
+  state.disliked = new Set(lib.disliked.map((it) => it.item_id));
+  state.history = lib.recent.map((it) => it.item_id);
+  state.historyTotal = 0;
+  setModeUI();
+  $("#greeting").textContent = `Xin chào, ${me.username}`;
+  $("#who").textContent = "";
+  renderHistory();
+  refreshStats();
+  await refreshQueue();
+  go("home");
+}
 async function selectUser(id) {
+  state.mode = id === null ? "guest" : "listener";
+  state.me = null;
   state.user = id;
+  state.liked = new Set(loadLocal(LOCAL.liked));
+  state.disliked = new Set(loadLocal(LOCAL.disliked));
+  setModeUI();
   document.querySelectorAll("#listeners .chip").forEach((c) => c.classList.toggle("active", Number(c.dataset.user) === id));
   $("#guest").classList.toggle("active", id === null);
   if (id === null) {
     state.history = [];
     state.historyTotal = 0;
-    $("#greeting").textContent = "Xin chào, khách";
-    $("#who").textContent = "Chưa có lịch sử: mọi danh sách là fallback";
+    $("#greeting").textContent = "Xin chào";
+    $("#who").textContent = "Khách · người mới, chưa có lịch sử nghe";
   } else {
     const h = await get(`/users/${id}/history?k=200`);
     state.history = h.items;
     state.historyTotal = h.total;
     $("#greeting").textContent = `Xin chào, người nghe #${id}`;
-    $("#who").textContent = h.known ? `${h.total} bài nghe trong 30 ngày` : "User id không có trong mô hình: fallback";
+    $("#who").textContent = h.known ? `Khách · đóng vai người nghe #${id}` : "User id không có trong dữ liệu";
   }
-  $("#history-count").textContent = state.historyTotal ? `· ${state.historyTotal}` : "";
-  $("#history").innerHTML = state.history.length
-    ? state.history.slice(0, 40).map((id) => row({ item_id: id, score: 0 }, undefined, () => "Đã nghe trong 30 ngày")).join("")
-    : `<li class="empty">Không có lượt nghe trong 30 ngày.</li>`;
+  renderHistory();
   state.played = [];
   await refreshQueue();
   go("home");
 }
-
 async function refreshQueue() {
-  const seeds = [...new Set([...[...state.played].reverse().slice(0, 10), ...state.history.slice(0, 40)])];
-  let res;
-  if (seeds.length) res = await post("/recommendations", { recent_items: seeds, k: 30 });
-  else res = await get("/popular?k=30");
+  const res = await recommend(20);
   const heard = new Set(state.played);
-  state.queue = res.items.filter((it) => !heard.has(it.item_id) && it.item_id !== state.current).slice(0, 20);
-  state.queueFallback = res.fallback || !seeds.length;
+  state.queue = res.items.filter((it) => !heard.has(it.item_id) && it.item_id !== state.current);
+  state.queueFallback = res.fallback;
   const badge = $("#queue-badge");
-  badge.textContent = state.queueFallback ? "Phổ biến (fallback)" : "Cá nhân hóa";
+  badge.textContent = state.queueFallback ? "Thịnh hành" : "Cá nhân hóa";
   badge.className = `badge ${state.queueFallback ? "fallback" : "personal"}`;
-  const fromSession = Math.min(state.played.length, 10);
-  $("#queue-why").textContent = state.queueFallback
-    ? "Chưa có bài nào để làm hồ sơ: dùng danh sách phổ biến 7 ngày."
-    : `Item kNN trên ${seeds.length} bài: ${fromSession} bài vừa phát trong phiên + ${seeds.length - fromSession} bài người nghe đã nghe trong 30 ngày.`;
+  $("#queue-why").textContent = state.queueFallback ? "Đang thịnh hành tuần này." : "Dựa trên bài đang nghe và lịch sử của bạn.";
   renderQueue();
 }
 function renderQueue() {
-  $("#queue").innerHTML = state.queue.length
-    ? state.queue.map((it, i) => row(it, i, reasonSub)).join("")
-    : `<li class="empty">Hàng đợi trống.</li>`;
+  $("#queue").innerHTML = state.queue.length ? state.queue.map((it, i) => row(it, i)).join("") : `<li class="empty">Hàng đợi trống.</li>`;
 }
 
 // ---------- player ----------
@@ -571,19 +806,19 @@ function renderNow() {
   const sid = info.get(id)?.spotify_id;
   const link = Boolean(sid) && !spot.down;
   const open = sid ? ` · <a class="open-spotify" href="${spotifyUrl(sid)}" target="_blank" rel="noopener">Mở trên Spotify ↗</a>` : "";
-  const sub = link
-    ? `Phát qua trình phát nhúng của Spotify${open}`
-    : `${sid ? "" : artistOf(id) ? "Không có link Spotify · " : ""}âm thanh minh họa ${PREVIEW} giây${open}`;
+  const sub = link ? `Phát qua Spotify${open}` : `Âm thanh minh họa ${PREVIEW} giây${open}`;
   const warn =
     link && spot.stalled
       ? `<div class="stall" role="status">Spotify chưa phát được trong trình duyệt này (thường do chặn tự phát hoặc chặn khung nhúng/cookie bên thứ ba). Bấm ▶ trong khung Spotify, mở bài trên Spotify, hoặc <button class="stall-btn" data-synth>Dùng âm thanh minh họa</button></div>`
       : "";
-  $("#now-card").innerHTML = `${link ? "" : cover(id)}<div class="now-title">${esc(title(id))}</div><div class="now-sub">${esc(artistOf(id) || datasetName)}</div><div class="now-sub">${sub}</div>${warn}`;
+  const artist = artistOf(id);
+  $("#now-card").innerHTML = `${link ? "" : cover(id)}<div class="now-title">${esc(title(id))}</div><div class="now-sub">${artist ? `<button class="link-btn inline" data-artist="${esc(artist)}">${esc(artist)}</button>` : ""}</div><div class="now-sub">${sub}</div>${warn}`;
   $("#spotify-slot").hidden = !link;
-  $(".note").textContent = link ? "Phát qua Spotify" : "Âm thanh minh họa tổng hợp";
+  $(".note").textContent = link ? "Phát qua Spotify" : "Âm thanh minh họa";
   const liked = state.liked.has(id);
-  $("#player-left").innerHTML = `${cover(id, "sm")}<div class="meta"><div class="t-title">${esc(title(id))}</div><div class="t-sub">${esc(artistOf(id) || `${state.played.length} bài trong phiên`)}</div></div>
-    <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>`;
+  $("#player-left").innerHTML = `${cover(id, "sm")}<div class="meta"><div class="t-title">${esc(title(id))}</div><div class="t-sub">${esc(artist)}</div></div>
+    <button class="heart${liked ? " on" : ""}" data-like="${id}" aria-label="Thích"><span class="ico ico-heart"></span></button>
+    <button class="hide-btn" data-hide="${id}" aria-label="Không quan tâm" title="Không quan tâm"><span class="ico ico-ban"></span></button>`;
 }
 function setPlayIcons() {
   const playing = player.playing;
@@ -604,7 +839,9 @@ async function play(id) {
     togglePlay();
     return;
   }
+  if (state.current !== null && !state.logged) logPlay(player.position() >= 10 ? "play" : "skip");
   state.current = id;
+  state.logged = false;
   if (state.played.at(-1) !== id) state.played.push(id);
   renderNow();
   player.start(id);
@@ -614,7 +851,7 @@ async function play(id) {
     if (state.view === "home") await renderHome();
     setPlayIcons();
   } catch (e) {
-    toast(`Lỗi: ${e.message}`);
+    fail(e);
   }
 }
 function togglePlay() {
@@ -626,8 +863,9 @@ function togglePlay() {
   player.toggle();
   setPlayIcons();
 }
-function next() {
-  const first = state.queue[0];
+function next(ended = false) {
+  if (ended === true) logPlay("play");
+  const first = state.queue.find((it) => it.item_id !== state.current);
   if (first) play(first.item_id);
 }
 function prev() {
@@ -637,6 +875,7 @@ function prev() {
   }
   const back = state.played[state.played.length - 2];
   state.played.splice(-2, 2);
+  logPlay(player.position() >= 10 ? "play" : "skip");
   state.current = null;
   play(back);
 }
@@ -650,44 +889,150 @@ function tick() {
   if (document.activeElement !== seek) seek.value = pos;
   seek.style.setProperty("--fill", `${(pos / dur) * 100}%`);
   $("#t-cur").textContent = clock(pos);
-  if (player.mode === "synth" && synth.playing && pos >= PREVIEW - 0.05) next();
+  if (!state.logged && pos >= 10) logPlay("play");
+  if (player.mode === "synth" && synth.playing && pos >= PREVIEW - 0.05) next(true);
   requestAnimationFrame(tick);
+}
+
+// ---------- auth ----------
+let authTab = "login";
+let picked = new Set();
+function openAuth(tab = "login") {
+  setAuthTab(tab);
+  $("#auth-step-1").hidden = false;
+  $("#auth-step-2").hidden = true;
+  $("#auth-error").textContent = "";
+  $("#auth").hidden = false;
+  $("#auth-user").focus();
+}
+function closeAuth() {
+  $("#auth").hidden = true;
+}
+function setAuthTab(tab) {
+  authTab = tab;
+  document.querySelectorAll("[data-auth-tab]").forEach((b) => b.classList.toggle("active", b.dataset.authTab === tab));
+  $("#auth-submit").textContent = tab === "login" ? "Đăng nhập" : "Tiếp tục";
+  $("#auth-pass").autocomplete = tab === "login" ? "current-password" : "new-password";
+  $("#auth-hint").hidden = tab === "login";
+  $("#auth-error").textContent = "";
+}
+const AUTH_MSG = {
+  "wrong username or password": "Sai tên đăng nhập hoặc mật khẩu.",
+  "username already taken": "Tên đăng nhập đã có người dùng.",
+};
+const authMsg = (e) => AUTH_MSG[e.message] || (e.status === 422 ? "Thông tin chưa hợp lệ." : e.message);
+async function submitAuth(e) {
+  e.preventDefault();
+  const username = $("#auth-user").value.trim();
+  const password = $("#auth-pass").value;
+  $("#auth-error").textContent = "";
+  if (authTab === "login") {
+    try {
+      const me = await post("/auth/login", { username, password });
+      closeAuth();
+      $("#auth-pass").value = "";
+      await enterAccount(me);
+      toast(`Đã đăng nhập: ${me.username}`);
+    } catch (err) {
+      $("#auth-error").textContent = authMsg(err);
+    }
+    return;
+  }
+  if (!/^[A-Za-z0-9_.-]{3,32}$/.test(username)) return ($("#auth-error").textContent = "Tên 3–32 ký tự: chữ, số, _ . -");
+  if (password.length < 8) return ($("#auth-error").textContent = "Mật khẩu tối thiểu 8 ký tự.");
+  picked = new Set();
+  const artists = state.hasMeta ? await get("/artists?k=40") : [];
+  if (!artists.length) return register([]);
+  $("#artist-picks").innerHTML = artists.map((a) => `<button type="button" class="pick" data-pick="${esc(a.artist)}">${cover(a.top_item, "xs")}<span>${esc(a.artist)}</span></button>`).join("");
+  $("#artist-count").textContent = "Chưa chọn nghệ sĩ nào.";
+  $("#reg-error").textContent = "";
+  $("#auth-step-1").hidden = true;
+  $("#auth-step-2").hidden = false;
+}
+async function register(artists) {
+  try {
+    const me = await post("/auth/register", { username: $("#auth-user").value.trim(), password: $("#auth-pass").value, artists });
+    closeAuth();
+    $("#auth-pass").value = "";
+    await enterAccount(me);
+    toast(`Chào mừng ${me.username}!`);
+  } catch (err) {
+    const target = $("#auth-step-2").hidden ? "#auth-error" : "#reg-error";
+    $(target).textContent = authMsg(err);
+  }
+}
+async function logout() {
+  try {
+    await post("/auth/logout");
+  } catch {
+    /* already signed out */
+  }
+  signedOut();
+}
+function signedOut() {
+  if (state.mode !== "account") return;
+  state.mode = "guest";
+  toast("Đã đăng xuất");
+  startGuest().catch(fail);
+}
+
+// ---------- about the model ----------
+function renderAbout() {
+  const m = state.meta;
+  const n = (x) => Number(x ?? 0).toLocaleString("vi-VN");
+  $("#about-body").innerHTML = `
+    <p><b>Dữ liệu:</b> ${esc(m.dataset ?? "Yambda")} · ${n(m.catalog_size)} bài trong catalog.${m.demo ? ' <b class="warn">Mô hình demo trên dữ liệu tổng hợp.</b>' : ""}</p>
+    <p><b>Mô hình:</b> ${esc(m.model ?? "item kNN")}. Mỗi bài có ${m.k ?? 50} bài láng giềng gần nhất theo độ tương đồng cosine trên lượt nghe ${m.recent_days ?? 30} ngày gần nhất. Điểm của một bài gợi ý là tổng độ tương đồng từ các bài trong hồ sơ của bạn; bài đã nghe bị loại.</p>
+    <p><b>Khi chưa có lịch sử:</b> danh sách phổ biến 7 ngày (fallback).</p>
+    <p><b>Lý do gợi ý</b> (“Vì bạn đã nghe X”): X là bài trong hồ sơ đóng góp phần lớn nhất vào điểm của bài được gợi ý.</p>
+    <p><b>Phản hồi:</b> thích thêm bài vào hồ sơ; “không quan tâm” loại bài khỏi hồ sơ và không gợi ý lại; bỏ qua trước 10 giây thì không gợi ý lại trong 7 ngày. Phản hồi chỉ đổi đầu vào của mô hình, không huấn luyện lại mô hình.</p>
+    ${m.m7_test_outcome ? `<p><b>Kiểm định M7 trên ListenBrainz:</b> ${esc(m.m7_test_outcome)}.</p>` : ""}
+    <p class="muted">Chi tiết và số đo: README, model card và báo cáo trong repo.</p>`;
 }
 
 // ---------- events ----------
 document.addEventListener("click", (e) => {
-  if (e.target.closest("[data-synth]")) {
+  const t = e.target;
+  if (t.closest("[data-synth]")) {
     spot.down = true; // the user chose illustrative audio for the rest of the visit
     if (state.current !== null) player.startSynth(state.current);
     renderNow();
     setPlayIcons();
     return;
   }
-  const like = e.target.closest("[data-like]");
-  if (like) {
+  const act = (sel, fn) => {
+    const el = t.closest(sel);
+    if (!el) return false;
     e.stopPropagation();
-    const id = Number(like.dataset.like);
-    if (state.liked.has(id)) state.liked.delete(id);
-    else state.liked.add(id);
-    saveLiked();
-    document.querySelectorAll(`[data-like="${id}"]`).forEach((b) => b.classList.toggle("on", state.liked.has(id)));
-    toast(state.liked.has(id) ? `Đã thêm ${title(id)} vào Bài đã thích` : `Đã bỏ thích ${title(id)}`);
-    if (state.view === "liked") renderLiked();
+    fn(el);
+    return true;
+  };
+  if (act("[data-like]", (el) => toggleLike(Number(el.dataset.like)))) return;
+  if (act("[data-hide]", (el) => hide(Number(el.dataset.hide)))) return;
+  if (act("[data-unhide]", (el) => unhide(Number(el.dataset.unhide)))) return;
+  if (act("[data-undo]", (el) => unhide(Number(el.dataset.undo)))) return;
+  if (act("[data-artist]", (el) => go("artist", el.dataset.artist))) return;
+  if (act("[data-chart]", (el) => ((state.chartTab = el.dataset.chart), renderCharts().catch(fail)))) return;
+  if (act("[data-lib]", (el) => ((state.libTab = el.dataset.lib), renderLibrary().catch(fail)))) return;
+  if (act("[data-go]", (el) => go(el.dataset.go))) return;
+  if (act("[data-auth-tab]", (el) => setAuthTab(el.dataset.authTab))) return;
+  if (
+    act("[data-pick]", (el) => {
+      const a = el.dataset.pick;
+      if (picked.has(a)) picked.delete(a);
+      else picked.add(a);
+      el.classList.toggle("on", picked.has(a));
+      $("#artist-count").textContent = picked.size ? `Đã chọn ${picked.size} nghệ sĩ.` : "Chưa chọn nghệ sĩ nào.";
+    })
+  )
     return;
-  }
-  const p = e.target.closest("[data-play]");
-  if (p) {
-    e.stopPropagation();
-    play(Number(p.dataset.play));
-    return;
-  }
-  const open = e.target.closest("[data-open]");
-  if (open) go("track", Number(open.dataset.open));
-  const nav = e.target.closest(".nav-item");
-  if (nav) go(nav.dataset.view);
+  if (act("[data-play]", (el) => play(Number(el.dataset.play)))) return;
+  if (act("[data-open]", (el) => go("track", Number(el.dataset.open)))) return;
+  act(".nav-item", (el) => go(el.dataset.view));
 });
 document.addEventListener("keydown", (e) => {
   const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
+  if (!$("#auth").hidden) return;
   if (e.code === "Space" && !typing) {
     e.preventDefault();
     togglePlay();
@@ -697,7 +1042,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 $("#btn-play").addEventListener("click", togglePlay);
-$("#btn-next").addEventListener("click", next);
+$("#btn-next").addEventListener("click", () => next());
 $("#btn-prev").addEventListener("click", prev);
 $("#seek").addEventListener("input", (e) => player.seek(Number(e.target.value)));
 $("#volume").addEventListener("input", (e) => {
@@ -708,34 +1053,60 @@ $("#volume").style.setProperty("--fill", "60%");
 $("#user-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = parseInt($("#user-input").value, 10);
-  if (Number.isFinite(id) && id >= 0) selectUser(id).catch((err) => toast(`Lỗi: ${err.message}`));
+  if (Number.isFinite(id) && id >= 0) selectUser(id).catch(fail);
 });
-$("#guest").addEventListener("click", () => selectUser(null));
+$("#guest").addEventListener("click", () => selectUser(null).catch(fail));
+$("#open-auth").addEventListener("click", () => openAuth("login"));
+$("#logout").addEventListener("click", logout);
+$("#auth-form").addEventListener("submit", submitAuth);
+$("#auth-guest").addEventListener("click", () => {
+  closeAuth();
+  if (state.mode !== "account" && state.user === null && !state.started) startGuest().catch(fail);
+});
+$("#reg-back").addEventListener("click", () => {
+  $("#auth-step-1").hidden = false;
+  $("#auth-step-2").hidden = true;
+});
+$("#reg-submit").addEventListener("click", () => register([...picked]));
+$("#about-btn").addEventListener("click", () => {
+  renderAbout();
+  $("#about").showModal();
+});
 
 // ---------- start ----------
+let listenersLoaded = false;
+async function startGuest() {
+  state.started = true;
+  if (!listenersLoaded) {
+    const { users } = await get("/users/sample?n=6");
+    $("#listeners").innerHTML = users.map((u) => `<button class="chip" role="listitem" data-user="${u.user_id}">#${u.user_id}<small>${u.recent_tracks} bài</small></button>`).join("");
+    document.querySelectorAll("#listeners .chip").forEach((c) => c.addEventListener("click", () => selectUser(Number(c.dataset.user)).catch(fail)));
+    listenersLoaded = true;
+    state.sampleUser = users.length ? users[Math.floor(users.length / 2)].user_id : null;
+  }
+  await selectUser(state.sampleUser ?? null);
+}
 async function start() {
   $("#t-dur").textContent = clock(PREVIEW);
   renderNow();
   try {
     const health = await get("/health");
-    const m = health.model || {};
-    const chip = $("#model-chip");
-    catalogSize = Number(m.catalog_size ?? 0);
-    if (m.dataset) datasetName = m.dataset;
-    chip.textContent = `${m.dataset ?? "Yambda"} · ${m.model ?? "item kNN"} · catalog ${Number(m.catalog_size ?? 0).toLocaleString("vi-VN")} bài`;
-    if (m.m7_test_outcome) chip.textContent += ` · kiểm định M7: ${m.m7_test_outcome}`;
-    if (m.demo) {
-      chip.textContent += " · MÔ HÌNH DEMO trên dữ liệu tổng hợp";
-      chip.classList.add("warn");
-    }
-    const { users } = await get("/users/sample?n=6");
-    $("#listeners").innerHTML = users
-      .map((u) => `<button class="chip" role="listitem" data-user="${u.user_id}">#${u.user_id}<small>${u.recent_tracks} bài</small></button>`)
-      .join("");
-    document.querySelectorAll("#listeners .chip").forEach((c) => c.addEventListener("click", () => selectUser(Number(c.dataset.user))));
-    await selectUser(users.length ? users[Math.floor(users.length / 2)].user_id : null);
+    state.meta = health.model || {};
+    const probe = await get("/search?q=a&k=1").catch(() => ({ available: false }));
+    state.hasMeta = Boolean(probe.available);
   } catch (e) {
-    $("#view").innerHTML = `<p class="empty">Không tải được mô hình (${e.message}). Kiểm tra biến MUSIC_RECSYS_MODEL.</p>`;
+    $("#view").innerHTML = `<p class="empty">Không tải được mô hình (${esc(e.message)}). Kiểm tra biến MUSIC_RECSYS_MODEL.</p>`;
+    requestAnimationFrame(tick);
+    return;
+  }
+  try {
+    const me = await get("/me");
+    state.started = true;
+    await enterAccount(me);
+  } catch (e) {
+    if (e.status !== 401) fail(e);
+    await startGuest().catch(fail);
+    openAuth("login");
   }
   requestAnimationFrame(tick);
 }

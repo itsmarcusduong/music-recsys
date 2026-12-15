@@ -87,15 +87,49 @@ class KnnArtifact:
         top = self._rank(s, seen, k)
         return [(int(self.catalog[c]), float(s[c])) for c in top], False
 
-    def recommend_items(self, recent_items: list[int], k: int = 10) -> tuple[list, bool]:
-        """Top-k for an anonymous session given recently played tracks (they are excluded)."""
+    def recommend_items(
+        self, recent_items: list[int], k: int = 10, exclude: list[int] | set[int] = ()
+    ) -> tuple[list, bool]:
+        """Top-k for a profile of recent tracks (they are excluded, as are ``exclude``)."""
         pos = self._position()
         profile = np.array(sorted({pos[i] for i in recent_items if i in pos}), dtype=np.int64)
+        extra = np.array(sorted({pos[i] for i in exclude if i in pos}), dtype=np.int64)
         if len(profile) == 0:
-            return self._fallback(np.empty(0, dtype=np.int64), k), True
+            return self._fallback(extra, k), True
         s = self.scores(profile)
-        top = self._rank(s, profile, k)
+        top = self._rank(s, np.union1d(profile, extra), k)
         return [(int(self.catalog[c]), float(s[c])) for c in top], False
+
+    def profile_of(self, user_id: int) -> list[int]:
+        """Item ids in a dataset user's recent profile (empty for an unknown user)."""
+        row = self.user_row(user_id)
+        if row is None:
+            return []
+        cols = self.profile_cols[self.profile_ptr[row] : self.profile_ptr[row + 1]]
+        return [int(self.catalog[c]) for c in cols]
+
+    def explain(self, profile_items: list[int], items: list[int]) -> dict[int, int]:
+        """For each recommended item, the profile item with the largest term in its score.
+
+        The kNN score of item c is the sum over profile items p of ``neigh_sim[p, j]`` where
+        ``neigh_idx[p, j] == c``; this returns the p of the largest term (ties: the more popular p,
+        i.e. smaller catalog position). Items with a zero score are left out.
+        """
+        pos = self._position()
+        prof = np.array(sorted({pos[i] for i in profile_items if i in pos}), dtype=np.int64)
+        if len(prof) == 0:
+            return {}
+        idx, sim = self.neigh_idx[prof], self.neigh_sim[prof]
+        out = {}
+        for item in items:
+            c = pos.get(int(item))
+            if c is None:
+                continue
+            terms = np.where(idx == c, sim, 0.0).max(axis=1)
+            if terms.max() <= 0:
+                continue
+            out[int(item)] = int(self.catalog[prof[int(np.argmax(terms))]])
+        return out
 
     def item_info(self, item_id: int) -> dict:
         """Title, artist and Spotify track id of a catalog track; empty when not stored."""

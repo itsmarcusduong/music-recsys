@@ -13,19 +13,28 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span>music-recsys</div>
       <nav class="nav" aria-label="Điều hướng">
         <button class="nav-item active" data-view="home"><span class="ico ico-home" aria-hidden="true"></span>Trang chủ</button>
-        <button class="nav-item" data-view="search"><span class="ico ico-search" aria-hidden="true"></span>Tìm bài theo ID</button>
-        <button class="nav-item" data-view="liked"><span class="ico ico-heart" aria-hidden="true"></span>Bài đã thích</button>
+        <button class="nav-item" data-view="charts"><span class="ico ico-chart" aria-hidden="true"></span>Bảng xếp hạng</button>
+        <button class="nav-item" data-view="search"><span class="ico ico-search" aria-hidden="true"></span>Tìm kiếm</button>
+        <button class="nav-item" data-view="library"><span class="ico ico-heart" aria-hidden="true"></span>Thư viện</button>
       </nav>
     </div>
     <div class="panel library-panel">
-      <h2 class="panel-title">Người nghe</h2>
-      <div id="listeners" class="listeners" role="list"></div>
-      <form id="user-form" class="user-form">
-        <input id="user-input" inputmode="numeric" autocomplete="off" placeholder="Nhập user id" aria-label="User id">
-        <button type="submit">Mở</button>
-      </form>
-      <button id="guest" class="guest">Khách (chưa có lịch sử)</button>
-      <h2 class="panel-title">Đã nghe trong 30 ngày <span id="history-count" class="muted"></span></h2>
+      <div id="account-box" hidden>
+        <div class="account-row"><span id="avatar" class="avatar" aria-hidden="true"></span><div class="account-meta"><div id="account-name" class="t-title"></div><div id="account-stats" class="t-sub"></div></div></div>
+        <button id="logout" class="guest">Đăng xuất</button>
+      </div>
+      <div id="guest-box">
+        <p class="guest-note">Bạn đang xem với tư cách khách, đóng vai một người nghe có sẵn trong dữ liệu.</p>
+        <button id="open-auth" class="primary-btn">Đăng nhập / Đăng ký</button>
+        <h2 class="panel-title">Đóng vai người nghe</h2>
+        <div id="listeners" class="listeners" role="list"></div>
+        <form id="user-form" class="user-form">
+          <input id="user-input" inputmode="numeric" autocomplete="off" placeholder="Nhập user id" aria-label="User id">
+          <button type="submit">Mở</button>
+        </form>
+        <button id="guest" class="guest">Người mới (chưa có lịch sử)</button>
+      </div>
+      <h2 class="panel-title">Nghe gần đây <span id="history-count" class="muted"></span></h2>
       <ul id="history" class="track-list compact"></ul>
     </div>
   </aside>
@@ -34,9 +43,9 @@
     <header class="topbar">
       <div>
         <div id="greeting" class="greeting">Xin chào</div>
-        <div id="model-chip" class="model-chip"></div>
+        <div id="who" class="who"></div>
       </div>
-      <div id="who" class="who"></div>
+      <button id="about-btn" class="about-btn" aria-haspopup="dialog">Về mô hình</button>
     </header>
     <div id="view" class="view"></div>
   </main>
@@ -68,13 +77,52 @@
       </div>
     </div>
     <div class="player-right">
-      <span class="note" title="Yambda chỉ có ID ẩn danh, không kèm file nhạc">Âm thanh minh họa tổng hợp</span>
+      <span class="note" title="Bài có link Spotify phát qua trình phát nhúng; bài khác phát âm thanh minh họa">Âm thanh minh họa tổng hợp</span>
       <span class="ico ico-vol" aria-hidden="true"></span>
       <input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Âm lượng">
     </div>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="auth" class="overlay" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>music-recsys</div>
+    <div id="auth-step-1">
+      <h1 id="auth-title" class="auth-title">Nghe nhạc, nhận gợi ý theo gu của bạn</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth-tab="login" role="tab">Đăng nhập</button>
+        <button class="tab" data-auth-tab="register" role="tab">Đăng ký</button>
+      </div>
+      <form id="auth-form" class="auth-form" autocomplete="on">
+        <label>Tên đăng nhập<input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}"></label>
+        <label>Mật khẩu<input id="auth-pass" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="256"></label>
+        <p id="auth-hint" class="auth-hint">Tên 3–32 ký tự (chữ, số, _ . -), mật khẩu tối thiểu 8 ký tự.</p>
+        <p id="auth-error" class="auth-error" role="alert"></p>
+        <button id="auth-submit" class="primary-btn" type="submit">Đăng nhập</button>
+      </form>
+    </div>
+    <div id="auth-step-2" hidden>
+      <h1 class="auth-title">Chọn vài nghệ sĩ bạn thích</h1>
+      <p class="auth-hint">Gợi ý đầu tiên dựa trên các bài nổi bật của họ. Có thể bỏ qua.</p>
+      <div id="artist-picks" class="artist-picks"></div>
+      <p id="artist-count" class="auth-hint"></p>
+      <p id="reg-error" class="auth-error" role="alert"></p>
+      <div class="auth-actions">
+        <button id="reg-back" class="link-btn" type="button">Quay lại</button>
+        <button id="reg-submit" class="primary-btn" type="button">Tạo tài khoản</button>
+      </div>
+    </div>
+    <button id="auth-guest" class="link-btn" type="button">Tiếp tục với tư cách khách</button>
+    <p class="auth-foot">Tài khoản chỉ lưu trên máy chạy server; mật khẩu được băm (scrypt).</p>
+  </div>
+</div>
+
+<dialog id="about" class="about">
+  <h2>Về mô hình gợi ý</h2>
+  <div id="about-body"></div>
+  <form method="dialog"><button class="primary-btn">Đóng</button></form>
+</dialog>
 <script type="module" src="/static/app.js"></script>
 </body>
 </html>
