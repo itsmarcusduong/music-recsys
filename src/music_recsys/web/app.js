@@ -677,7 +677,8 @@ async function start() {
     const chip = $("#model-chip");
     catalogSize = Number(m.catalog_size ?? 0);
     if (m.dataset) datasetName = m.dataset;
-    chip.textContent = `${m.model ?? "item kNN"} · catalog ${Number(m.catalog_size ?? 0).toLocaleString("vi-VN")} bài`;
+    chip.textContent = `${m.dataset ?? "Yambda"} · ${m.model ?? "item kNN"} · catalog ${Number(m.catalog_size ?? 0).toLocaleString("vi-VN")} bài`;
+    if (m.m7_test_outcome) chip.textContent += ` · kiểm định M7: ${m.m7_test_outcome}`;
     if (m.demo) {
       chip.textContent += " · MÔ HÌNH DEMO trên dữ liệu tổng hợp";
       chip.classList.add("warn");
