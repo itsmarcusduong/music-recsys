@@ -136,3 +136,26 @@ def test_model_card_numbers_come_from_results():
     m4 = _m4()["test"]
     assert f"{m4['new']['K50-30d']['ndcg_at_10']['value']:.4f}" in card
     assert f"{m4['delta_vs_reference']['ndcg_at_10']['value']:+.4f}" in card
+
+
+_spec7 = importlib.util.spec_from_file_location("report_m7", ROOT / "scripts" / "report_m7.py")
+report_m7 = importlib.util.module_from_spec(_spec7)
+_spec7.loader.exec_module(report_m7)
+
+
+def _m7():
+    return json.loads((ROOT / "results" / "m7_listenbrainz.json").read_text(encoding="utf-8"))
+
+
+def test_m7_readme_table_matches_results():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for table in report_m7.readme_tables(_m7()):
+        assert table in readme
+
+
+def test_m7_results_came_from_actions_and_passed_the_gate():
+    r = _m7()
+    assert r["status"] == "OK" and r["data_gate"]["passed"]
+    assert r["environment"]["run_id"] != "local"
+    assert r["test"]["outcome"] == "replicated"
+    assert set(r["test"]["new"]) == {"P-7d", "K50-30d"}

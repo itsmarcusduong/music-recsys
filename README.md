@@ -7,7 +7,8 @@ Selected model for new tracks: item kNN on the last 30 days ([ADR-0004](docs/dec
 
 In short: an audit showed that the earlier project's 99.6% measured nothing (M2); on 46 million real
 listening events, recent-listening item kNN doubles NDCG@10 over popularity on a held-out day (M3,
-M4); a FastAPI service returns that exact model in a few milliseconds (M5). Every number below is
+M4); a FastAPI service returns that exact model in a few milliseconds (M5); the same comparison,
+run once on 105 million ListenBrainz listens, gives the same gain (M7). Every number below is
 copied by script from a results file written by GitHub Actions, with its 95% confidence interval.
 
 ## Why a rebuild
@@ -19,6 +20,26 @@ while genre was also the most heavily weighted input feature. See
 [docs/legacy_audit.md](docs/legacy_audit.md).
 
 ## Results
+
+### M7: the result holds on a second dataset (ListenBrainz)
+The M4 comparison, fixed in advance and run once on the test day, on 105.7 million listens of
+53,645 ListenBrainz users from 2026-08-31 to 2026-11-15
+([protocol](docs/protocols/m7_listenbrainz.md), [results file](results/m7_listenbrainz.json),
+[dataset decision](docs/decisions/ADR-0006-second-dataset-listenbrainz.md)):
+
+| Model (ListenBrainz test day, new tracks) | NDCG@10 | Recall@100 |
+|---|---|---|
+| popularity, last 7 days | 0.0004 [0.0002, 0.0005] | 0.0018 [0.0014, 0.0022] |
+| item kNN K = 50, last 30 days only | 0.0121 [0.0113, 0.0130] | 0.0394 [0.0377, 0.0412] |
+| Δ (kNN - popularity) | +0.0118 [+0.0109, +0.0126] | |
+
+Outcome under the protocol: **replicated**.
+
+The absolute gain matches Yambda (+0.0117), but popularity is almost useless here: ListenBrainz
+users are self-selected enthusiasts with little overlap in taste. Catalog 20,000 items (the
+protocol's fallback after the first run timed out); only 14.4% of the next day's new tracks fall in
+it, so absolute values are low. On validation (exploratory), item kNN on all 75 days is close
+behind the 30-day version, so the recency effect is weaker than on Yambda.
 
 ### M5: the service is the evaluated model
 The serving code reproduces the M4 test NDCG@10 exactly and answers in a few milliseconds
